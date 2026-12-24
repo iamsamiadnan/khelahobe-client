@@ -94,7 +94,7 @@ export function TurfForm({ turf, onSaved, onCancel }: Props) {
       className="grid max-w-4xl items-start gap-6 lg:grid-cols-2"
     >
       {/* First in the markup so it sits on top when the columns stack */}
-      <div className="space-y-3 lg:order-last">
+      <div className="space-y-3 lg:col-start-2 lg:row-start-1">
         <TurfImage key={previewUrl} src={previewUrl} name="Selected turf image" />
         <Field
           key={inputKey}
@@ -110,7 +110,7 @@ export function TurfForm({ turf, onSaved, onCancel }: Props) {
           </Button>
         )}
       </div>
-      <div className="space-y-4">
+      <div className="space-y-4 lg:col-start-1 lg:row-start-1">
         <Field
           label="Name"
           name="name"

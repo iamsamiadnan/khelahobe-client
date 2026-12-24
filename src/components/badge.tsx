@@ -10,13 +10,12 @@ const colors: Record<BookingStatus | "blocked", string> = {
   blocked: "bg-red-50 text-red-700",
 };
 
-export function Badge({ status, count }: { status: keyof typeof colors; count?: number }) {
+export function Badge({ status }: { status: keyof typeof colors }) {
   return (
     <span
       className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium tabular-nums ${colors[status]}`}
     >
       {capitalize(status)}
-      {count !== undefined && ` ${count}`}
     </span>
   );
 }

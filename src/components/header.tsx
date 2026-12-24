@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/lib/api";
-import { dashboardPath } from "@/lib/routes";
 import { Button, buttonClass } from "./button";
 import { MobileMenu } from "./mobile-menu";
 import { useSession } from "./session";
@@ -49,18 +48,9 @@ export function Header() {
               </p>
             )}
             {user ? (
-              <>
-                {/* The menu already covers it, and a phone has no room for both */}
-                <Link
-                  href={dashboardPath(user.role)}
-                  className={`${buttonClass("secondary")} ${onDashboard ? "max-md:hidden" : ""}`}
-                >
-                  Dashboard
-                </Link>
-                <Button variant="secondary" loading={busy} onClick={logOut}>
-                  Log out
-                </Button>
-              </>
+              <Button variant="secondary" loading={busy} onClick={logOut}>
+                Log out
+              </Button>
             ) : (
               <>
                 <Link href="/login" className={buttonClass("secondary")}>

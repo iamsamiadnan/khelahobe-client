@@ -15,15 +15,14 @@ import { Pagination } from "./pagination";
 import { PayButton } from "./pay-button";
 import { Skeleton } from "./skeleton";
 
-// A paid booking still needs the owner's approval, and the Payment column already says "Paid"
-const statusLabel = (status: string) =>
-  status === "paid" ? "Awaiting approval" : capitalize(status);
+// A paid booking is still pending the owner's approval; the Payment column shows that it is paid
+const shownStatus = ({ status }: Booking) => (status === "paid" ? "pending" : status);
 
 const statusOptions = [
   { value: "", label: "All statuses" },
-  ...["pending", "paid", "approved", "completed", "cancelled"].map((status) => ({
+  ...["pending", "approved", "completed", "cancelled"].map((status) => ({
     value: status,
-    label: statusLabel(status),
+    label: capitalize(status),
   })),
 ];
 
@@ -136,7 +135,7 @@ export function BookingList({ actions, showPlayer = false, onChanged }: Props) {
     },
     {
       header: "Status",
-      cell: (booking) => <Badge status={booking.status} label={statusLabel(booking.status)} />,
+      cell: (booking) => <Badge status={shownStatus(booking)} />,
     },
     {
       header: "Payment",
@@ -166,11 +165,7 @@ export function BookingList({ actions, showPlayer = false, onChanged }: Props) {
       ) : !data ? (
         <Skeleton />
       ) : data.items.length === 0 ? (
-        <EmptyState
-          message={
-            status ? `No ${statusLabel(status).toLowerCase()} bookings.` : "No bookings yet."
-          }
-        />
+        <EmptyState message={status ? `No ${status} bookings.` : "No bookings yet."} />
       ) : (
         <>
           <DataList columns={columns} rows={data.items} rowKey={(booking) => booking.id} />

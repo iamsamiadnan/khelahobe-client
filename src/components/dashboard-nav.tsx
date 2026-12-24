@@ -1,22 +1,18 @@
 "use client";
 
-import { CalendarDays, LandPlot, LayoutGridCircles, Search, Users } from "lucide-react";
+import { CalendarDays, LandPlot, LayoutGridCircles, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const browse = { href: "/turfs", label: "Browse turfs", Icon: Search };
-
 const items = {
-  player: [{ href: "/dashboard/player", label: "Bookings", Icon: CalendarDays }, browse],
+  player: [{ href: "/dashboard/player", label: "Bookings", Icon: CalendarDays }],
   owner: [
     { href: "/dashboard/owner", label: "Overview", Icon: LayoutGridCircles },
     { href: "/dashboard/owner/turfs", label: "My turfs", Icon: LandPlot },
-    browse,
   ],
   admin: [
     { href: "/dashboard/admin", label: "Overview", Icon: LayoutGridCircles },
     { href: "/dashboard/admin/users", label: "Users", Icon: Users },
-    browse,
   ],
 };
 

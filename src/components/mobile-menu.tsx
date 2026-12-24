@@ -43,11 +43,7 @@ export function MobileMenu({ sidebarRole, account }: Props) {
       >
         <div className="h-full">
           <SiteNav
-            // The sidebar has its own "Browse turfs"
-            links={[
-              ...siteLinks.filter((link) => !sidebarRole || link.href !== "/turfs"),
-              ...(account ? [account] : []),
-            ]}
+            links={[...siteLinks, ...(account ? [account] : [])]}
             className="space-y-1 p-3"
             onPick={close}
           />

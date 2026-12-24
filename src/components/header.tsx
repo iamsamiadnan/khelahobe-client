@@ -1,6 +1,5 @@
 "use client";
 
-import { Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -9,6 +8,7 @@ import { dashboardPath } from "@/lib/routes";
 import { Button, buttonClass } from "./button";
 import { MobileMenu } from "./mobile-menu";
 import { useSession } from "./session";
+import { SiteNav } from "./site-nav";
 
 export function Header() {
   const { data: user, loading, setData: setUser } = useSession();
@@ -16,6 +16,14 @@ export function Header() {
   const onDashboard = usePathname().startsWith("/dashboard");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  const account =
+    user && !onDashboard
+      ? {
+          href: dashboardPath(user.role),
+          label: user.role === "player" ? "My bookings" : "Dashboard",
+        }
+      : undefined;
 
   async function logOut() {
     setBusy(true);
@@ -37,21 +45,13 @@ export function Header() {
         className={`flex h-full items-center justify-between gap-3 px-4 md:px-6 ${onDashboard ? "" : "mx-auto max-w-6xl"}`}
       >
         <div className="flex items-center gap-2">
-          {onDashboard && user && <MobileMenu role={user.role} />}
+          <MobileMenu sidebarRole={onDashboard ? user?.role : undefined} account={account} />
           <Link href="/" className="text-lg font-semibold tracking-tight">
             KhelaHobe
           </Link>
+          <SiteNav className="ml-4 flex gap-1 max-md:hidden" />
         </div>
         <div className="flex items-center gap-2">
-          {/* An icon on phones, where the words do not fit beside the buttons */}
-          <Link
-            href="/turfs"
-            aria-label="Browse turfs"
-            className="flex min-h-11 min-w-11 items-center justify-center px-2 text-sm font-medium text-emerald-700 hover:underline"
-          >
-            <Search aria-hidden className="size-5 sm:hidden" />
-            <span className="max-sm:hidden">Browse turfs</span>
-          </Link>
           {/* proxy.ts lets only logged-out visitors reach the public pages */}
           {(!loading || !onDashboard) && (
             <>
@@ -60,9 +60,9 @@ export function Header() {
                   Log out failed
                 </p>
               )}
-              {user && !onDashboard && (
-                <Link href={dashboardPath(user.role)} className={buttonClass("secondary")}>
-                  {user.role === "player" ? "My bookings" : "Dashboard"}
+              {account && (
+                <Link href={account.href} className={`${buttonClass("secondary")} max-md:hidden`}>
+                  {account.label}
                 </Link>
               )}
               {user ? (

@@ -28,6 +28,8 @@ export const registerSchema = z.object({
   role: z.enum(["player", "owner"], "Choose player or owner"),
 });
 
+export const phoneSchema = z.object({ phone });
+
 export const createUserSchema = z.object({
   name,
   email,

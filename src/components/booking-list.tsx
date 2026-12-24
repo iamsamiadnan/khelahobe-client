@@ -12,6 +12,7 @@ import { DataList, type Column } from "./data-list";
 import { EmptyState } from "./empty-state";
 import { Field } from "./field";
 import { Pagination } from "./pagination";
+import { PayButton } from "./pay-button";
 import { Skeleton } from "./skeleton";
 
 const statusOptions = [
@@ -72,9 +73,12 @@ export function BookingList({ showPlayer = false, onCancelled }: Props) {
     header: "Actions",
     cell: (booking) =>
       booking.status === "pending" && (
-        <Button variant="danger" onClick={() => setCancelling(booking)}>
-          Cancel
-        </Button>
+        <div className="flex flex-wrap justify-end gap-2 lg:justify-start">
+          <PayButton booking={booking} />
+          <Button variant="danger" onClick={() => setCancelling(booking)}>
+            Cancel
+          </Button>
+        </div>
       ),
   };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { useEffect, useState } from "react";
 import { api, ApiError, type Turf } from "@/lib/api";
 import { capitalize, formatHour } from "@/lib/format";

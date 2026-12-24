@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { Alert } from "@/components/alert";
 import { Badge } from "@/components/badge";

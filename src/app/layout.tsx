@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import NextTopLoader from "nextjs-toploader";
 import { Header } from "@/components/header";
 import { SessionProvider } from "@/components/session";
 import "./globals.css";
@@ -15,6 +16,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={inter.variable}>
       <body className="min-h-screen bg-stone-50 text-stone-900 antialiased">
+        <NextTopLoader color="#059669" showSpinner={false} />
         <SessionProvider>
           <Header />
           <main>{children}</main>

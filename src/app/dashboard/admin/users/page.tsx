@@ -140,7 +140,7 @@ function UserList() {
     {
       header: "Actions",
       cell: (user) => {
-        if (user.id === me?.id) return "You";
+        if (user.id === me?.id) return "—";
         const block = user.isBlocked ? "Unblock" : "Block";
         return (
           <div className="flex flex-wrap justify-end gap-2 lg:justify-start">

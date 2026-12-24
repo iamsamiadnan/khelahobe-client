@@ -72,7 +72,9 @@ export function BookingList({ showPlayer = false, onCancelled }: Props) {
   const actionColumn: Column<Booking> = {
     header: "Actions",
     cell: (booking) =>
-      booking.status === "pending" && (
+      booking.status !== "pending" ? (
+        "—"
+      ) : (
         <div className="flex flex-wrap justify-end gap-2 lg:justify-start">
           <PayButton booking={booking} />
           <Button variant="danger" onClick={() => setCancelling(booking)}>

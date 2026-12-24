@@ -2,6 +2,7 @@
 
 import { AuthForm } from "@/components/auth-form";
 import { Field } from "@/components/field";
+import { registerSchema } from "@/lib/auth-schemas";
 
 const roles = [
   { value: "player", label: "Book turfs" },
@@ -13,6 +14,7 @@ export default function RegisterPage() {
     <AuthForm
       title="Sign up"
       endpoint="/auth/register"
+      schema={registerSchema}
       submitLabel="Create account"
       other={{ href: "/login", label: "I already have an account" }}
     >

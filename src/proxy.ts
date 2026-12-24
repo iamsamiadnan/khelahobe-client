@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { apiUrl } from "@/lib/api-url";
 import { dashboardPath, safeNextPath } from "@/lib/routes";
-
-const apiUrl = process.env.API_URL ?? "http://localhost:5000";
 
 // The role behind the login cookie, asked from the API before any page is sent.
 // Expired, blocked and unreachable all count as logged out
@@ -34,12 +33,11 @@ export async function proxy(request: NextRequest) {
   }
 
   if (role) {
-    const next = pathname === "/" ? null : safeNextPath(searchParams.get("next"));
-    return redirect(next ?? dashboardPath(role));
+    return redirect(safeNextPath(searchParams.get("next")) ?? dashboardPath(role));
   }
-  return pathname === "/" ? redirect("/login") : NextResponse.next();
+  return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/", "/login", "/register", "/dashboard/:path*"],
+  matcher: ["/login", "/register", "/dashboard/:path*"],
 };

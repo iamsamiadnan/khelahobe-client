@@ -56,7 +56,8 @@ The backend needs the same Firebase project ID to check the sign-in (see its REA
 
 | Route | Who |
 |---|---|
-| `/` | redirects to your dashboard or to login |
+| `/` | anyone: turf listing with search, filters and sort (rendered per request) |
+| `/turfs/[id]` | anyone: turf details, players can book (static, refreshed every 60 s) |
 | `/login`, `/register` | logged out |
 | `/dashboard/player` | player |
 | `/dashboard/owner`, `/dashboard/owner/turfs` | owner |
@@ -68,7 +69,7 @@ Seed accounts (password `password123`): `admin@turf.test`, `owner@turf.test`, `p
 
 - Uploaded turf images (`/uploads/*`) are forwarded to the backend too.
 - The browser calls `/api/*` on this app, which forwards to the backend, so the login cookie stays on one origin and no CORS is needed.
-- `src/proxy.ts` asks the backend `/api/auth/me` before a page is sent: logged-out visitors of `/dashboard/*` go to `/login?next=…`, a wrong role to its own dashboard, and logged-in visitors of `/`, `/login` and `/register` to their dashboard. This needs `API_URL` while the app runs, not only when it is built.
+- `src/proxy.ts` asks the backend `/api/auth/me` before a page is sent: logged-out visitors of `/dashboard/*` go to `/login?next=…`, a wrong role to its own dashboard, and logged-in visitors of `/login` and `/register` to their dashboard. This needs `API_URL` while the app runs, not only when it is built.
 - `/login` and `/register` are static pages.
 - `src/app/dashboard/layout.tsx` also handles a session that ends while a page is open.
 - These only steer the screen. The API is what actually protects the data.

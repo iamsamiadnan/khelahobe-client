@@ -6,7 +6,6 @@ import { Google_Sans } from "next/font/google";
 import Image from "next/image";
 import { useState } from "react";
 import { api, type User } from "@/lib/api";
-import { goAfterLogin } from "@/lib/routes";
 import { Alert } from "./alert";
 import { Button } from "./button";
 
@@ -34,7 +33,9 @@ const messages: Record<string, string> = {
 // The user closed the window, or clicked the button again
 const ignored = ["auth/popup-closed-by-user", "auth/cancelled-popup-request"];
 
-export function GoogleSignIn({ role }: { role: string }) {
+type Props = { role: string; onSuccess: (user: User) => void };
+
+export function GoogleSignIn({ role, onSuccess }: Props) {
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
 
@@ -49,7 +50,7 @@ export function GoogleSignIn({ role }: { role: string }) {
       // Our own cookie is the session, so Firebase does not need to remember anyone
       await signOut(auth!);
       const account = await api<User>("/auth/google", "POST", { credential, role });
-      goAfterLogin(account.role);
+      onSuccess(account);
     } catch (failure) {
       setBusy(false);
       if (!(failure instanceof FirebaseError)) {

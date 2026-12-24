@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/lib/api";
+import { dashboardPath } from "@/lib/routes";
 import { Button, buttonClass } from "./button";
 import { MobileMenu } from "./mobile-menu";
 import { useSession } from "./session";
@@ -47,6 +48,11 @@ export function Header() {
               <p role="alert" className="text-sm text-red-700">
                 Log out failed
               </p>
+            )}
+            {user && !onDashboard && (
+              <Link href={dashboardPath(user.role)} className={buttonClass("secondary")}>
+                {user.role === "player" ? "My bookings" : "Dashboard"}
+              </Link>
             )}
             {user ? (
               <Button variant="secondary" loading={busy} onClick={logOut}>

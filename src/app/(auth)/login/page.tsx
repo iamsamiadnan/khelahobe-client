@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AuthForm } from "@/components/auth-form";
-import { Field } from "@/components/field";
+import { LoginFields } from "@/components/login-fields";
 import { ChoiceGroup } from "@/components/choice-group";
 import { loginSchema } from "@/lib/schemas";
 import { signUpRoles } from "@/lib/roles";
@@ -29,25 +29,7 @@ export default function LoginPage() {
             value={role}
             onChange={setRole}
           />
-          <Field
-            label="Email"
-            name="email"
-            type="email"
-            placeholder="you@example.com"
-            autoComplete="email"
-            required
-            error={errors.email}
-          />
-          <Field
-            label="Password"
-            name="password"
-            type="password"
-            placeholder="Enter your password"
-            autoComplete="current-password"
-            required
-            maxLength={72}
-            error={errors.password}
-          />
+          <LoginFields errors={errors} />
         </>
       )}
     </AuthForm>

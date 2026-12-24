@@ -13,12 +13,15 @@ import { Button } from "./button";
 import { GoogleSignIn } from "./google-sign-in";
 
 type Props = {
-  title: string;
+  // Left out inside a popup, which has its own
+  title?: string;
   endpoint: string;
   submitLabel: string;
   schema: z.ZodType;
   // Set to offer Google sign-in: the role a new Google account gets
   googleRole?: string;
+  // Instead of going to the dashboard
+  onSuccess?: (user: User) => void;
   other: { href: string; label: string };
   children: (errors: Record<string, string>) => React.ReactNode;
 };
@@ -30,6 +33,7 @@ export function AuthForm({
   schema,
   googleRole,
   other,
+  onSuccess = (user) => goAfterLogin(user.role),
   children,
 }: Props) {
   const router = useRouter();
@@ -44,7 +48,7 @@ export function AuthForm({
     setError(undefined);
     try {
       const user = await api<User>(endpoint, "POST", parseForm(schema, values));
-      goAfterLogin(user.role);
+      onSuccess(user);
     } catch (failure) {
       setError(failure as ApiError);
       setBusy(false);
@@ -55,7 +59,7 @@ export function AuthForm({
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+      {title && <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>}
       {/* "post" so that a submit before the script has loaded never puts the password in the address */}
       <form ref={formRef} method="post" noValidate onSubmit={submit} className="space-y-4">
         {children(fieldErrors)}
@@ -64,12 +68,12 @@ export function AuthForm({
           {submitLabel}
         </Button>
       </form>
-      {googleRole && <GoogleSignIn role={googleRole} />}
+      {googleRole && <GoogleSignIn role={googleRole} onSuccess={onSuccess} />}
       <Link
         href={other.href}
         // Carries "next" across, without needing it while the page is prerendered
         onNavigate={(event) => {
-          if (!window.location.search) return;
+          if (!window.location.search || other.href.includes("?")) return;
           event.preventDefault();
           router.push(other.href + window.location.search);
         }}

@@ -23,6 +23,8 @@ export type Turf = {
 
 export type BookingStatus = "pending" | "paid" | "approved" | "completed" | "cancelled";
 
+export type Slot = { startHour: number; available: boolean };
+
 export type Booking = {
   id: number;
   turfName: string;
@@ -31,6 +33,7 @@ export type Booking = {
   playerPhone: string | null;
   date: string;
   startHour: number;
+  endHour: number;
   amount: number;
   status: BookingStatus;
 };

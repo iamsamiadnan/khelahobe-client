@@ -17,3 +17,9 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 
 // The API sends a calendar date, so it is read and printed in UTC to never shift a day
 export const formatDate = (date: string) => dateFormat.format(new Date(`${date}T00:00:00Z`));
+
+// YYYY-MM-DD in the turfs' timezone, optionally some days ahead
+export const todayInDhaka = (daysAhead = 0) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(
+    Date.now() + daysAhead * 24 * 60 * 60 * 1000,
+  );

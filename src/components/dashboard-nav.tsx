@@ -1,6 +1,13 @@
 "use client";
 
-import { CalendarDays, CircleUser, LandPlot, LayoutGridCircles, Users } from "lucide-react";
+import {
+  CalendarDays,
+  CircleUser,
+  CreditCard,
+  LandPlot,
+  LayoutGridCircles,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -13,6 +20,7 @@ const items = {
   admin: [
     { href: "/dashboard/admin", label: "Overview", Icon: LayoutGridCircles },
     { href: "/dashboard/admin/users", label: "Users", Icon: Users },
+    { href: "/dashboard/admin/payments", label: "Payments", Icon: CreditCard },
   ],
 };
 

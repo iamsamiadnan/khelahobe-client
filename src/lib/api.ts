@@ -42,6 +42,16 @@ export type Booking = {
   hasEnded: boolean;
 };
 
+export type Payment = {
+  id: number;
+  tranId: string;
+  turfName: string;
+  playerName: string;
+  amount: number;
+  status: "initiated" | "paid" | "failed" | "cancelled";
+  createdAt: string;
+};
+
 export type Stats = {
   cards: { label: string; value: number }[];
   bookingsByStatus: { status: BookingStatus; count: number }[];

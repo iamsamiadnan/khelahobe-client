@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KhelaHobe web
 
-## Getting Started
+Next.js (App Router) + Tailwind CSS frontend for the KhelaHobe turf booking app.
+It needs the [KhelaHobe API](https://github.com/iamsamiadnan/khelahobe-server) running, by default on port 5000.
 
-First, run the development server:
+## Run with Docker
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+docker compose up -d --build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The backend address is fixed when the image is built. For a different one, set `API_URL` and rebuild:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+API_URL=https://api.example.com docker compose up -d --build
+```
 
-## Learn More
+## Run without Docker
 
-To learn more about Next.js, take a look at the following resources:
+Needs Node.js 22 or newer.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+cp .env.example .env.local
+npm install
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Production build: `npm run build`, then `npm start`.
 
-## Deploy on Vercel
+Checks: `npm run lint` and `npx tsc --noEmit` (run `npx next typegen` first on a fresh clone).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Environment variables
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Name | Default | Meaning |
+|---|---|---|
+| `API_URL` | `http://localhost:5000` (Docker: `http://host.docker.internal:5000`) | Backend address, without `/api` |
+
+## Pages
+
+| Route | Who |
+|---|---|
+| `/` | redirects to your dashboard or to login |
+| `/login`, `/register` | logged out |
+| `/dashboard/player` | player |
+| `/dashboard/owner`, `/dashboard/owner/turfs` | owner |
+| `/dashboard/admin`, `/dashboard/admin/users` | admin |
+
+Seed accounts (password `password123`): `admin@turf.test`, `owner@turf.test`, `player@turf.test`.
+
+## How access works
+
+- The browser calls `/api/*` on this app, which forwards to the backend, so the login cookie stays on one origin and no CORS is needed.
+- `src/proxy.ts` sends visitors without a login cookie from `/dashboard/*` to `/login?next=…`.
+- `src/app/dashboard/layout.tsx` asks `/api/auth/me` who you are and sends a wrong role to its own dashboard.
+- These only steer the screen. The API is what actually protects the data.
+
+Roles have fixed routes. A role added to the database has no pages until code is written for it.

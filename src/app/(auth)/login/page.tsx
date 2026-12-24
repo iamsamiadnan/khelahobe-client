@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { AuthForm } from "@/components/auth-form";
 import { Field } from "@/components/field";
-import { RoleChoice } from "@/components/role-choice";
+import { ChoiceGroup } from "@/components/choice-group";
 import { loginSchema } from "@/lib/schemas";
+import { signUpRoles } from "@/lib/roles";
 
 export default function LoginPage() {
   // Only Google sign-in uses it, to create the account if there is none yet
@@ -21,7 +22,13 @@ export default function LoginPage() {
     >
       {(errors) => (
         <>
-          <RoleChoice value={role} onChange={setRole} />
+          <ChoiceGroup
+            name="role"
+            label="I want to"
+            options={signUpRoles}
+            value={role}
+            onChange={setRole}
+          />
           <Field
             label="Email"
             name="email"

@@ -4,6 +4,10 @@ import { useId, useState } from "react";
 export const controlClass =
   "min-h-11 w-full rounded-md border border-stone-400 bg-white px-3 text-base placeholder:text-stone-500 aria-invalid:border-red-700 md:min-h-9 md:text-sm";
 
+// Extra spacing for the controls that are not a single line of text
+const textareaClass = `${controlClass} py-2`;
+const fileClass = `${controlClass} py-2 file:mr-3 file:border-0 file:bg-transparent file:font-medium md:py-1.5`;
+
 // Visual only: screen readers get "required" from the input itself
 export function RequiredMark() {
   return (
@@ -14,9 +18,14 @@ export function RequiredMark() {
   );
 }
 
+// `options` makes a select, `rows` a textarea, neither an input
 type Props = { label: string; error?: string } & (
-  | ({ options?: undefined } & React.ComponentProps<"input">)
-  | ({ options: { value: string; label: string }[] } & React.ComponentProps<"select">)
+  | ({ options?: undefined; rows?: undefined } & React.ComponentProps<"input">)
+  | ({ options?: undefined; rows: number } & React.ComponentProps<"textarea">)
+  | ({
+      options: { value: string; label: string }[];
+      rows?: undefined;
+    } & React.ComponentProps<"select">)
 );
 
 export function Field({ label, error, ...props }: Props) {
@@ -36,7 +45,9 @@ export function Field({ label, error, ...props }: Props) {
         {label}
         {props.required && <RequiredMark />}
       </label>
-      {props.options ? (
+      {props.rows !== undefined ? (
+        <textarea {...props} {...shared} className={textareaClass} />
+      ) : props.options ? (
         <select {...props} {...shared}>
           {props.options.map((option) => (
             <option key={option.value} value={option.value}>
@@ -67,6 +78,8 @@ export function Field({ label, error, ...props }: Props) {
             )}
           </button>
         </div>
+      ) : props.type === "file" ? (
+        <input {...props} {...shared} className={fileClass} />
       ) : (
         <input {...props} {...shared} />
       )}

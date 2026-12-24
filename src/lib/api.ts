@@ -11,7 +11,9 @@ export type Turf = {
   id: number;
   name: string;
   city: string;
+  address: string;
   sport: string;
+  description: string;
   pricePerHour: number;
   openHour: number;
   closeHour: number;
@@ -50,12 +52,14 @@ export class ApiError extends Error {
 }
 
 export async function api<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  // The browser sets the multipart header of a FormData body itself
+  const json = body !== undefined && !(body instanceof FormData);
   let response: Response;
   try {
     response = await fetch(`/api${path}`, {
       method,
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
+      headers: json ? { "Content-Type": "application/json" } : undefined,
+      body: json ? JSON.stringify(body) : (body as FormData | undefined),
     });
   } catch {
     throw new ApiError("Cannot reach the server", 0);

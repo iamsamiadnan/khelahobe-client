@@ -1,22 +1,21 @@
 "use client";
 
+import { LandPlot } from "lucide-react";
 import { useState } from "react";
-import { capitalize } from "@/lib/format";
 
-type Props = { src: string | null; name: string; sport: string };
-
-export function TurfImage({ src, name, sport }: Props) {
+// Give it key={src} where the source can change, so an earlier load error is forgotten
+export function TurfImage({ src, name }: { src: string | null; name: string }) {
   const [failed, setFailed] = useState(false);
 
   if (!src || failed) {
     return (
-      <div className="flex aspect-[4/3] w-full items-center justify-center rounded-md bg-emerald-50 text-xs font-medium text-emerald-800">
-        {capitalize(sport)}
+      <div className="flex aspect-[4/3] w-full items-center justify-center rounded-md bg-emerald-50 text-emerald-800">
+        <LandPlot aria-hidden className="size-6" />
       </div>
     );
   }
   return (
-    // Owners paste any URL, so next/image would need every host allowed in advance
+    // Uploads come from the backend and previews are blob: URLs; next/image adds nothing here
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={src}

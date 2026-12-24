@@ -48,3 +48,39 @@ export function parseForm<T>(schema: z.ZodType<T>, values: unknown): T {
   );
   throw new ApiError("Invalid input", 400, errors);
 }
+
+// Turf rules mirror server/src/controllers/turfs.ts and the server's image checks
+function text(missing: string, max: number, tooLong: string) {
+  return z.string(missing).trim().min(1, missing).max(max, tooLong);
+}
+
+// Form values are strings, and an empty one must not turn into 0
+function wholeNumber(min: number, max: number, message: string, tooHigh = message) {
+  return z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.coerce.number(message).int(message).min(min, message).max(max, tooHigh),
+  );
+}
+
+export const turfSchema = z
+  .object({
+    name: text("Enter the turf name", 100, "Name is too long"),
+    city: text("Enter the city", 100, "City is too long"),
+    address: text("Enter the address", 200, "Address is too long"),
+    sport: z.enum(["football", "cricket", "badminton"], "Choose football, cricket or badminton"),
+    description: z.string().trim().max(1000, "Description is too long"),
+    pricePerHour: wholeNumber(1, 1000000, "Enter a price above 0", "Price is too high"),
+    openHour: wholeNumber(0, 23, "Opening hour must be between 0 and 23"),
+    closeHour: wholeNumber(1, 24, "Closing hour must be between 1 and 24"),
+  })
+  .refine((turf) => turf.closeHour > turf.openHour, {
+    message: "Closing hour must be later than opening hour",
+    path: ["closeHour"],
+  });
+
+export const imageTypes = ["image/jpeg", "image/png", "image/webp"];
+
+export const imageSchema = z
+  .file()
+  .mime(imageTypes, "Image must be JPG, PNG or WebP")
+  .max(2 * 1024 * 1024, "Image must be 2 MB or smaller");

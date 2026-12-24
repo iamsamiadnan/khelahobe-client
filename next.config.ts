@@ -7,7 +7,11 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // The browser only ever talks to this origin, so the login cookie needs no CORS.
   // Read at build time
-  rewrites: async () => [{ source: "/api/:path*", destination: `${apiUrl}/api/:path*` }],
+  rewrites: async () => [
+    { source: "/api/:path*", destination: `${apiUrl}/api/:path*` },
+    // Uploaded turf images are stored on the backend
+    { source: "/uploads/:path*", destination: `${apiUrl}/uploads/:path*` },
+  ],
   turbopack: {
     rules: {
       "*.css": {

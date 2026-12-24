@@ -7,8 +7,8 @@ import { createUserSchema, editUserSchema, parseForm } from "@/lib/schemas";
 import { useFocusInvalid } from "@/lib/use-focus-invalid";
 import { Alert } from "./alert";
 import { Button } from "./button";
+import { ChoiceGroup } from "./choice-group";
 import { Field } from "./field";
-import { RoleChoice } from "./role-choice";
 
 // Adds a user, or edits the one passed in
 type Props = { user?: User; onSaved: () => void; onCancel: () => void };
@@ -77,7 +77,8 @@ export function UserForm({ user, onSaved, onCancel }: Props) {
         defaultValue={user?.phone ?? ""}
         error={fieldErrors.phone}
       />
-      <RoleChoice
+      <ChoiceGroup
+        name="role"
         label="Role"
         options={roleOptionsFor(user?.role)}
         value={role}

@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { AuthForm } from "@/components/auth-form";
 import { Field } from "@/components/field";
-import { RoleChoice } from "@/components/role-choice";
+import { ChoiceGroup } from "@/components/choice-group";
 import { registerSchema } from "@/lib/schemas";
+import { signUpRoles } from "@/lib/roles";
 
 export default function RegisterPage() {
   const [role, setRole] = useState("player");
@@ -19,7 +20,14 @@ export default function RegisterPage() {
     >
       {(errors) => (
         <>
-          <RoleChoice value={role} onChange={setRole} required />
+          <ChoiceGroup
+            name="role"
+            label="I want to"
+            options={signUpRoles}
+            value={role}
+            onChange={setRole}
+            required
+          />
           <Field
             label="Name"
             name="name"

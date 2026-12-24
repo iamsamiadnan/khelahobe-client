@@ -66,6 +66,7 @@ Seed accounts (password `password123`): `admin@turf.test`, `owner@turf.test`, `p
 
 ## How access works
 
+- Uploaded turf images (`/uploads/*`) are forwarded to the backend too.
 - The browser calls `/api/*` on this app, which forwards to the backend, so the login cookie stays on one origin and no CORS is needed.
 - `src/proxy.ts` sends visitors without a login cookie from `/dashboard/*` to `/login?next=…`.
 - `src/app/dashboard/layout.tsx` asks `/api/auth/me` who you are and sends a wrong role to its own dashboard.

@@ -43,7 +43,7 @@ export function TurfFilters({ total, children }: { total?: number; children: Rea
   }
   const initial = (name: string) => params.get(name) ?? defaultOf(name);
 
-  // Follows an address changed elsewhere, such as by the logo link.
+  // Follows an address changed elsewhere, such as by a link to this page.
   // The inputs are uncontrolled, so typing is never interrupted
   useEffect(() => {
     if (timer.current) return;
@@ -66,7 +66,7 @@ export function TurfFilters({ total, children }: { total?: number; children: Rea
     }
     if (min > 0) query.set("minPrice", String(min));
     if (max < priceLimit) query.set("maxPrice", String(max));
-    router.replace(query.size ? `/?${query}` : "/", { scroll: false });
+    router.replace(query.size ? `/turfs?${query}` : "/turfs", { scroll: false });
   }
 
   // Waits for a pause in typing

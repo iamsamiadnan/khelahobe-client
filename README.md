@@ -56,7 +56,8 @@ The backend needs the same Firebase project ID to check the sign-in (see its REA
 
 | Route | Who |
 |---|---|
-| `/` | anyone: turf listing with search, filters and sort (rendered per request) |
+| `/` | anyone: landing page (static) |
+| `/turfs` | anyone: turf listing with search, filters and sort (rendered per request) |
 | `/turfs/[id]` | anyone: turf details, players can book (static, refreshed every 60 s) |
 | `/login`, `/register` | logged out |
 | `/dashboard/player` | player |

@@ -5,6 +5,8 @@ const variants = {
   primary: "border-emerald-700 bg-emerald-700 text-white enabled:hover:bg-emerald-800",
   secondary: "border-stone-300 bg-white text-stone-900 hover:border-stone-500",
   danger: "border-red-700 bg-white text-red-700 enabled:hover:bg-red-50",
+  // Colours fixed by Google's branding rules
+  google: "border-[#747775] bg-white text-[#1f1f1f] enabled:hover:bg-stone-50",
 };
 
 export const buttonClass = (variant: keyof typeof variants = "primary") =>

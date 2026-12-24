@@ -2,11 +2,17 @@
 
 import { FirebaseError, initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
+import { Google_Sans } from "next/font/google";
+import Image from "next/image";
 import { useState } from "react";
 import { api, type User } from "@/lib/api";
 import { Alert } from "./alert";
 import { Button } from "./button";
 import { useSession } from "./session";
+
+// The font Google's branding rules ask for on this button
+// Next.js has no fallback metrics for this font, so it is told not to look for them
+const googleSans = Google_Sans({ weight: "500", subsets: ["latin"], adjustFontFallback: false });
 
 // Written out one by one, because Next.js only inlines NEXT_PUBLIC_ variables it can see
 const config = {
@@ -57,10 +63,17 @@ export function GoogleSignIn() {
 
   return (
     <div className="space-y-4">
-      <p className="text-center text-sm text-stone-600">or</p>
+      <div className="flex items-center gap-3 text-sm text-stone-600">
+        <span aria-hidden className="h-px flex-1 bg-stone-200" />
+        or
+        <span aria-hidden className="h-px flex-1 bg-stone-200" />
+      </div>
       {error && <Alert message={error} />}
-      <Button variant="secondary" className="w-full" loading={busy} onClick={signIn}>
-        Continue with Google
+      <Button variant="google" className="w-full" loading={busy} onClick={signIn}>
+        <span className={`flex items-center gap-2.5 ${googleSans.className}`}>
+          {!busy && <Image src="/google-g.png" alt="" width={20} height={20} unoptimized />}
+          Continue with Google
+        </span>
       </Button>
     </div>
   );

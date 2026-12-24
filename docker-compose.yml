@@ -1,0 +1,14 @@
+name: khelahobe-client
+
+services:
+  web:
+    build:
+      context: .
+      args:
+        # By default the backend published on this computer's port 5000
+        API_URL: ${API_URL:-http://host.docker.internal:5000}
+    ports:
+      - "3000:3000"
+    extra_hosts:
+      # Docker Desktop defines this name already; Linux needs this line
+      - "host.docker.internal:host-gateway"

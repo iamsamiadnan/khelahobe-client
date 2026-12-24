@@ -11,6 +11,7 @@ export default function LoginPage() {
       endpoint="/auth/login"
       schema={loginSchema}
       submitLabel="Log in"
+      google
       other={{ href: "/register", label: "Create an account" }}
     >
       {(errors) => (

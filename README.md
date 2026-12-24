@@ -31,11 +31,26 @@ Production build: `npm run build`, then `npm start`.
 
 Checks: `npm run lint` and `npx tsc --noEmit` (run `npx next typegen` first on a fresh clone).
 
+## Google login (optional)
+
+The button appears only when the four Firebase variables are set.
+
+1. In the [Firebase console](https://console.firebase.google.com), create a project.
+2. In Project settings, General, "Your apps", register a Web app. Its config object holds the four values: `apiKey`, `authDomain`, `projectId`, `appId`.
+3. In Authentication, Sign-in method, enable the Google provider and choose a support email.
+4. In Authentication, Settings, Authorized domains, check that `localhost` is listed and add it if not. Add your own domain when deploying.
+5. Set the values, then build again, because they are written into the app at build time.
+   - Docker: put the four `NEXT_PUBLIC_FIREBASE_*` lines in `.env`, then `docker compose up -d --build`.
+   - Without Docker: put them in `.env.local`, then restart `npm run dev`.
+
+The backend needs the same Firebase project ID to check the sign-in (see its README).
+
 ## Environment variables
 
 | Name | Default | Meaning |
 |---|---|---|
 | `API_URL` | `http://localhost:5000` (Docker: `http://host.docker.internal:5000`) | Backend address, without `/api` |
+| `NEXT_PUBLIC_FIREBASE_API_KEY`, `_AUTH_DOMAIN`, `_PROJECT_ID`, `_APP_ID` | empty | Firebase web app config, for Google login |
 
 ## Pages
 

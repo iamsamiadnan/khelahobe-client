@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { AuthForm } from "@/components/auth-form";
 import { Field } from "@/components/field";
 import { registerSchema } from "@/lib/auth-schemas";
@@ -10,31 +11,36 @@ const roles = [
 ];
 
 export default function RegisterPage() {
+  const [role, setRole] = useState("player");
+
   return (
     <AuthForm
       title="Sign up"
       endpoint="/auth/register"
       schema={registerSchema}
       submitLabel="Create account"
+      // Google sign-up always creates a player
+      google={role === "player"}
       other={{ href: "/login", label: "I already have an account" }}
     >
       {(errors) => (
         <>
           <fieldset className="grid grid-cols-2 gap-2">
             <legend className="mb-1 text-sm font-medium">I want to</legend>
-            {roles.map((role) => (
+            {roles.map((option) => (
               <label
-                key={role.value}
+                key={option.value}
                 className="flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-stone-400 bg-white text-sm font-medium has-checked:border-emerald-700 has-checked:bg-emerald-50 has-checked:text-emerald-800 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-emerald-700"
               >
                 <input
                   type="radio"
                   name="role"
-                  value={role.value}
-                  defaultChecked={role.value === "player"}
+                  value={option.value}
+                  checked={role === option.value}
+                  onChange={() => setRole(option.value)}
                   className="sr-only"
                 />
-                {role.label}
+                {option.label}
               </label>
             ))}
           </fieldset>

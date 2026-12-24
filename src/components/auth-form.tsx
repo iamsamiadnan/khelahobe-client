@@ -7,6 +7,7 @@ import type { z } from "zod";
 import { api, ApiError, type User } from "@/lib/api";
 import { Alert } from "./alert";
 import { Button } from "./button";
+import { GoogleSignIn } from "./google-sign-in";
 import { useSession } from "./session";
 
 type Props = {
@@ -14,11 +15,12 @@ type Props = {
   endpoint: string;
   submitLabel: string;
   schema: z.ZodType;
+  google: boolean;
   other: { href: string; label: string };
   children: (errors: Record<string, string>) => React.ReactNode;
 };
 
-export function AuthForm({ title, endpoint, submitLabel, schema, other, children }: Props) {
+export function AuthForm({ title, endpoint, submitLabel, schema, google, other, children }: Props) {
   const { setData: setUser } = useSession();
   const query = useSearchParams().toString();
   const [error, setError] = useState<ApiError>();
@@ -64,6 +66,7 @@ export function AuthForm({ title, endpoint, submitLabel, schema, other, children
           {submitLabel}
         </Button>
       </form>
+      {google && <GoogleSignIn />}
       <Link
         href={query ? `${other.href}?${query}` : other.href}
         className="inline-block text-sm font-medium text-emerald-700 underline"

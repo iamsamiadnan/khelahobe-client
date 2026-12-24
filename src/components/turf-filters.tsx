@@ -89,12 +89,8 @@ export function TurfFilters({ total, children }: { total?: number; children: Rea
       >
         Filters
       </Button>
-      {/* The second row holds sidebar and results, so the filters start level with the cards */}
-      <div className="grid items-start gap-x-6 gap-y-4 md:grid-cols-[14rem_1fr]">
-        <aside
-          aria-label="Filters"
-          className={`space-y-3 md:col-start-1 md:row-start-2 ${open ? "" : "max-md:hidden"}`}
-        >
+      <div className="grid items-start gap-6 md:grid-cols-[14rem_1fr]">
+        <aside aria-label="Filters" className={`space-y-3 ${open ? "" : "max-md:hidden"}`}>
           <Field
             label="Sport"
             name="sport"
@@ -127,21 +123,21 @@ export function TurfFilters({ total, children }: { total?: number; children: Rea
             onChange={applyLater}
           />
         </aside>
-        <div className="flex flex-wrap items-end justify-between gap-3 md:col-start-2 md:row-start-1">
-          <p role="status" className="text-sm text-stone-600">
-            {total !== undefined && `${total} ${total === 1 ? "turf" : "turfs"}`}
-          </p>
-          <div className="ml-auto w-48">
-            <Field
-              label="Sort by"
-              name="sort"
-              options={sorts}
-              defaultValue={initial("sort")}
-              onChange={apply}
-            />
+        <div className="min-w-0 space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <p role="status" className="text-sm text-stone-600">
+              {total !== undefined && `${total} ${total === 1 ? "turf" : "turfs"}`}
+            </p>
+            <div className="ml-auto w-48">
+              <Field
+                label="Sort by"
+                name="sort"
+                options={sorts}
+                defaultValue={initial("sort")}
+                onChange={apply}
+              />
+            </div>
           </div>
-        </div>
-        <div className="min-w-0 space-y-4 md:col-start-2 md:row-start-2">
           {children}
           {total === 0 && (
             <button

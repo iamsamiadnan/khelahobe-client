@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { capitalize } from "@/lib/format";
 import { Button } from "./button";
 import { Field } from "./field";
+import { priceLimit, PriceSlider, priceRange, type PriceRange } from "./price-slider";
 
 const sports = [
   { value: "", label: "All sports" },
@@ -33,6 +34,13 @@ export function TurfFilters({ total, children }: { total?: number; children: Rea
   const root = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [open, setOpen] = useState(false);
+  const [price, setPrice] = useState(() => priceRange(params));
+  const [shownParams, setShownParams] = useState(params);
+  // Set during render, the React way to reset state when its source changes
+  if (params !== shownParams) {
+    setShownParams(params);
+    setPrice(priceRange(params));
+  }
   const initial = (name: string) => params.get(name) ?? defaultOf(name);
 
   // Follows an address changed elsewhere, such as by the logo link.
@@ -49,25 +57,28 @@ export function TurfFilters({ total, children }: { total?: number; children: Rea
   useEffect(() => () => clearTimeout(timer.current), []);
 
   // A new set of filters leaves out "page", so it starts at the first one
-  function apply() {
+  function apply([min, max]: PriceRange = price) {
     clearTimeout(timer.current);
     timer.current = undefined;
     const query = new URLSearchParams();
     for (const { name, value } of controls(root.current)) {
       if (value.trim() && value !== defaultOf(name)) query.set(name, value.trim());
     }
+    if (min > 0) query.set("minPrice", String(min));
+    if (max < priceLimit) query.set("maxPrice", String(max));
     router.replace(query.size ? `/?${query}` : "/", { scroll: false });
   }
 
   // Waits for a pause in typing
   function applyLater() {
     clearTimeout(timer.current);
-    timer.current = setTimeout(apply, 500);
+    timer.current = setTimeout(() => apply(), 500);
   }
 
   function clear() {
     for (const control of controls(root.current)) control.value = defaultOf(control.name);
-    apply();
+    setPrice([0, priceLimit]);
+    apply([0, priceLimit]);
   }
 
   return (
@@ -96,7 +107,7 @@ export function TurfFilters({ total, children }: { total?: number; children: Rea
             name="sport"
             options={sports}
             defaultValue={initial("sport")}
-            onChange={apply}
+            onChange={() => apply()}
           />
           <Field
             label="City"
@@ -106,22 +117,7 @@ export function TurfFilters({ total, children }: { total?: number; children: Rea
             defaultValue={initial("city")}
             onChange={applyLater}
           />
-          <Field
-            label="Min price"
-            name="minPrice"
-            type="number"
-            min={1}
-            defaultValue={initial("minPrice")}
-            onChange={applyLater}
-          />
-          <Field
-            label="Max price"
-            name="maxPrice"
-            type="number"
-            min={1}
-            defaultValue={initial("maxPrice")}
-            onChange={applyLater}
-          />
+          <PriceSlider value={price} onChange={setPrice} onCommit={apply} />
         </aside>
         <div className="min-w-0 space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -134,7 +130,7 @@ export function TurfFilters({ total, children }: { total?: number; children: Rea
                 name="sort"
                 options={sorts}
                 defaultValue={initial("sort")}
-                onChange={apply}
+                onChange={() => apply()}
               />
             </div>
           </div>

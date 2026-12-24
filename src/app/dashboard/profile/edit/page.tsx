@@ -20,18 +20,14 @@ export default function EditProfilePage() {
   const [error, setError] = useState<ApiError>();
   const [busy, setBusy] = useState(false);
   const formRef = useFocusInvalid(error);
-  // Google accounts have no phone, and the API rejects an empty one
-  const phoneOptional = !user.phone;
 
   async function submit(event: React.SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
-    const values: Record<string, unknown> = Object.fromEntries(new FormData(event.currentTarget));
-    if (phoneOptional && !String(values.phone).trim()) delete values.phone;
+    const values = Object.fromEntries(new FormData(event.currentTarget));
     setBusy(true);
     setError(undefined);
     try {
-      const schema = phoneOptional ? profileSchema.partial({ phone: true }) : profileSchema;
-      setUser(await api<User>("/users/me", "PATCH", parseForm(schema, values)));
+      setUser(await api<User>("/users/me", "PATCH", parseForm(profileSchema, values)));
       toProfile();
     } catch (failure) {
       setError(failure as ApiError);
@@ -62,7 +58,6 @@ export default function EditProfilePage() {
           type="tel"
           placeholder="01XXXXXXXXX"
           autoComplete="tel"
-          required={!phoneOptional}
           maxLength={20}
           defaultValue={user.phone ?? ""}
           error={fieldErrors.phone}

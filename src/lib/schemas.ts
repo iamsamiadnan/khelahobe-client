@@ -30,7 +30,11 @@ export const registerSchema = z.object({
 
 export const phoneSchema = z.object({ phone });
 
-export const profileSchema = z.object({ name, phone });
+export const profileSchema = z.object({
+  name,
+  // A blank field clears the number
+  phone: z.preprocess((value) => (typeof value === "string" && !value.trim() ? null : value), phone.nullable()),
+});
 
 export const createUserSchema = z.object({
   name,

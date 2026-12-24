@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, LandPlot, LayoutGridCircles, Users } from "lucide-react";
+import { CalendarDays, CircleUser, LandPlot, LayoutGridCircles, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -16,17 +16,19 @@ const items = {
   ],
 };
 
+const profile = { href: "/dashboard/profile", label: "Profile", Icon: CircleUser };
+
 // A list stays active on its add and edit pages. The overview is the parent of the other
 // items, so it only matches exactly
 const isActive = (pathname: string, href: string) =>
-  pathname === href || (href.split("/").length > 3 && pathname.startsWith(`${href}/`));
+  pathname === href || ((href === profile.href || href.split("/").length > 3) && pathname.startsWith(`${href}/`));
 
 export function DashboardNav({ role, onPick }: { role: string; onPick?: () => void }) {
   const pathname = usePathname();
 
   return (
     <nav aria-label="Dashboard" className="space-y-1 p-3">
-      {items[role as keyof typeof items]?.map(({ href, label, Icon }) => (
+      {[...(items[role as keyof typeof items] ?? []), profile].map(({ href, label, Icon }) => (
         <Link
           key={href}
           href={href}

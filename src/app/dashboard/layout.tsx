@@ -14,7 +14,9 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
   const router = useRouter();
 
   const loggedOut = error?.status === 401;
-  const wrongRole = user && pathname.split("/")[2] !== user.role;
+  const section = pathname.split("/")[2];
+  // The profile page is shared by every role
+  const wrongRole = user && section !== user.role && section !== "profile";
 
   useEffect(() => {
     if (loggedOut) {

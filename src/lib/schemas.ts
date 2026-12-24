@@ -30,6 +30,8 @@ export const registerSchema = z.object({
 
 export const phoneSchema = z.object({ phone });
 
+export const profileSchema = z.object({ name, phone });
+
 export const createUserSchema = z.object({
   name,
   email,

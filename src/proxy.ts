@@ -28,8 +28,11 @@ export async function proxy(request: NextRequest) {
     if (!role) return redirect(`/login?next=${encodeURIComponent(pathname + search)}`);
     // Encoded the same way as pathname, so an unusual role name cannot cause a redirect loop
     const home = new URL(dashboardPath(role), request.url).pathname;
-    const own = pathname === home || pathname.startsWith(`${home}/`);
-    return own ? NextResponse.next() : redirect(home);
+    // The profile page is shared by every role
+    const allowed = [home, "/dashboard/profile"].some(
+      (base) => pathname === base || pathname.startsWith(`${base}/`),
+    );
+    return allowed ? NextResponse.next() : redirect(home);
   }
 
   if (role) {

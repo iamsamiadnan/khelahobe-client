@@ -8,6 +8,7 @@ import { useFocusInvalid } from "@/lib/use-focus-invalid";
 import { Alert } from "./alert";
 import { Button } from "./button";
 import { Field } from "./field";
+import { RoleChoice } from "./role-choice";
 
 // Adds a user, or edits the one passed in
 type Props = { user?: User; onSaved: () => void; onCancel: () => void };
@@ -15,6 +16,7 @@ type Props = { user?: User; onSaved: () => void; onCancel: () => void };
 export function UserForm({ user, onSaved, onCancel }: Props) {
   const [error, setError] = useState<ApiError>();
   const [busy, setBusy] = useState(false);
+  const [role, setRole] = useState(user?.role ?? "player");
   const formRef = useFocusInvalid(error);
   // Google accounts have no phone, and the API rejects an empty one
   const phoneOptional = user !== undefined && !user.phone;
@@ -75,12 +77,12 @@ export function UserForm({ user, onSaved, onCancel }: Props) {
         defaultValue={user?.phone ?? ""}
         error={fieldErrors.phone}
       />
-      <Field
+      <RoleChoice
         label="Role"
-        name="role"
         options={roleOptionsFor(user?.role)}
+        value={role}
+        onChange={setRole}
         required
-        defaultValue={user?.role ?? "player"}
         error={fieldErrors.role}
       />
       {!user && (

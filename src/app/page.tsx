@@ -14,5 +14,9 @@ export default function HomePage() {
     if (!loading) router.replace(user ? dashboardPath(user.role) : "/login");
   }, [loading, user, router]);
 
-  return <Skeleton />;
+  return (
+    <div className="page-container">
+      <Skeleton />
+    </div>
+  );
 }

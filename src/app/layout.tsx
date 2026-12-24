@@ -17,7 +17,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-screen bg-stone-50 text-stone-900 antialiased">
         <SessionProvider>
           <Header />
-          <main className="mx-auto max-w-6xl px-4 py-6 md:px-6">{children}</main>
+          <main>{children}</main>
         </SessionProvider>
       </body>
     </html>

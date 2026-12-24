@@ -22,10 +22,12 @@ function LoggedOutOnly({ children }: { children: React.ReactNode }) {
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   // Required by Next.js around useSearchParams
   return (
-    <div className="max-w-sm">
-      <Suspense fallback={<Skeleton />}>
-        <LoggedOutOnly>{children}</LoggedOutOnly>
-      </Suspense>
+    <div className="page-container">
+      <div className="max-w-sm">
+        <Suspense fallback={<Skeleton />}>
+          <LoggedOutOnly>{children}</LoggedOutOnly>
+        </Suspense>
+      </div>
     </div>
   );
 }

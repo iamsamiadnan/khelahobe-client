@@ -1,24 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Alert } from "@/components/alert";
+import { DashboardNav } from "@/components/dashboard-nav";
 import { useSession } from "@/components/session";
 import { Skeleton } from "@/components/skeleton";
 import { dashboardPath } from "@/lib/routes";
-
-const tabs: Record<string, { href: string; label: string }[]> = {
-  player: [{ href: "/dashboard/player", label: "Bookings" }],
-  owner: [
-    { href: "/dashboard/owner", label: "Overview" },
-    { href: "/dashboard/owner/turfs", label: "My turfs" },
-  ],
-  admin: [
-    { href: "/dashboard/admin", label: "Overview" },
-    { href: "/dashboard/admin/users", label: "Users" },
-  ],
-};
 
 export default function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
   const { data: user, error, reload } = useSession();
@@ -38,25 +26,26 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
   }, [loggedOut, wrongRole, user, pathname, router]);
 
   // For example a blocked account, or the API being down
-  if (error && !loggedOut) return <Alert message={error.message} onRetry={reload} />;
+  const failure = loggedOut ? undefined : error;
   // Nothing private renders until the role is confirmed
-  if (!user || wrongRole) return <Skeleton />;
+  const allowed = user && !wrongRole;
 
   return (
-    <div className="space-y-6">
-      <nav aria-label="Dashboard" className="flex gap-4 overflow-x-auto border-b border-stone-200">
-        {tabs[user.role]?.map((tab) => (
-          <Link
-            key={tab.href}
-            href={tab.href}
-            aria-current={pathname === tab.href ? "page" : undefined}
-            className="flex min-h-11 shrink-0 items-center border-b-2 border-transparent px-1 text-sm font-medium text-stone-600 -outline-offset-2 aria-[current=page]:border-emerald-700 aria-[current=page]:text-stone-900"
-          >
-            {tab.label}
-          </Link>
-        ))}
-      </nav>
-      {children}
+    <div className="md:pl-56">
+      {allowed && (
+        <div className="fixed top-14 bottom-0 left-0 hidden w-56 overflow-y-auto border-r border-stone-200 bg-white md:block">
+          <DashboardNav role={user.role} />
+        </div>
+      )}
+      <div className="page-container">
+        {failure ? (
+          <Alert message={failure.message} onRetry={reload} />
+        ) : allowed ? (
+          children
+        ) : (
+          <Skeleton />
+        )}
+      </div>
     </div>
   );
 }

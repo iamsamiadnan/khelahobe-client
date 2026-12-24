@@ -1,13 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Alert } from "@/components/alert";
-import { Button } from "@/components/button";
+import { Button, buttonClass } from "@/components/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DataList, type Column } from "@/components/data-list";
 import { EmptyState } from "@/components/empty-state";
+import { PageTitle } from "@/components/page-title";
 import { Skeleton } from "@/components/skeleton";
-import { TurfForm } from "@/components/turf-form";
 import { TurfImage } from "@/components/turf-image";
 import { api, ApiError, type Turf } from "@/lib/api";
 import { capitalize, formatHours, formatMoney } from "@/lib/format";
@@ -15,8 +16,6 @@ import { useApi } from "@/lib/use-api";
 
 export default function OwnerTurfsPage() {
   const { data: turfs, error, reload } = useApi<Turf[]>("/turfs/mine");
-  // The open form: a turf to edit, or "new"
-  const [editing, setEditing] = useState<Turf | "new">();
   const [deleting, setDeleting] = useState<Turf>();
   const [busy, setBusy] = useState(false);
   const [deleteError, setDeleteError] = useState<string>();
@@ -67,13 +66,13 @@ export default function OwnerTurfsPage() {
       header: "Actions",
       cell: (turf) => (
         <div className="flex flex-wrap justify-end gap-2 lg:justify-start">
-          <Button
-            variant="secondary"
+          <Link
+            href={`/dashboard/owner/turfs/${turf.id}/edit`}
             aria-label={`Edit ${turf.name}`}
-            onClick={() => setEditing(turf)}
+            className={buttonClass("secondary")}
           >
             Edit
-          </Button>
+          </Link>
           <Button
             variant="danger"
             aria-label={`Delete ${turf.name}`}
@@ -86,28 +85,13 @@ export default function OwnerTurfsPage() {
     },
   ];
 
-  if (editing) {
-    const turf = editing === "new" ? undefined : editing;
-    return (
-      <div className="space-y-6">
-        <h1 className="text-2xl font-semibold tracking-tight">{turf ? "Edit turf" : "Add turf"}</h1>
-        <TurfForm
-          turf={turf}
-          onCancel={() => setEditing(undefined)}
-          onSaved={() => {
-            setEditing(undefined);
-            reload();
-          }}
-        />
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">My turfs</h1>
-        <Button onClick={() => setEditing("new")}>Add turf</Button>
+        <PageTitle>My turfs</PageTitle>
+        <Link href="/dashboard/owner/turfs/new" className={buttonClass()}>
+          Add turf
+        </Link>
       </div>
       {error ? (
         <Alert message={error.message} onRetry={reload} />

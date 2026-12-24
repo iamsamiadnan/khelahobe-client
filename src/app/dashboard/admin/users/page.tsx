@@ -1,17 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { Alert } from "@/components/alert";
 import { Badge } from "@/components/badge";
-import { Button } from "@/components/button";
+import { Button, buttonClass } from "@/components/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DataList, type Column } from "@/components/data-list";
 import { EmptyState } from "@/components/empty-state";
 import { controlClass, Field } from "@/components/field";
+import { PageTitle } from "@/components/page-title";
 import { Pagination } from "@/components/pagination";
 import { useSession } from "@/components/session";
 import { Skeleton } from "@/components/skeleton";
-import { UserForm } from "@/components/user-form";
 import { api, ApiError, type Page, type User } from "@/lib/api";
 import { capitalize } from "@/lib/format";
 import { roleOption, roleOptionsFor, roles } from "@/lib/roles";
@@ -27,28 +29,50 @@ type Change = {
   body?: { role?: string; isBlocked?: boolean };
 };
 
-export default function UsersPage() {
+function UserList() {
   const { data: me } = useSession();
-  const [search, setSearch] = useState("");
-  const [term, setTerm] = useState("");
-  const [role, setRole] = useState("");
-  const [page, setPage] = useState(1);
+  const router = useRouter();
+  const pathname = usePathname();
+  // Search, role and page live in the address, so coming back from a form keeps them
+  const params = useSearchParams();
+  const urlSearch = params.get("search") ?? "";
+  const role = params.get("role") ?? "";
+  const page = Math.max(1, Number(params.get("page")) || 1);
+  const suffix = params.size > 0 ? `?${params}` : "";
+
+  const setParams = useCallback(
+    (changes: Record<string, string>) => {
+      const next = new URLSearchParams(window.location.search);
+      for (const [key, value] of Object.entries(changes)) {
+        if (value) next.set(key, value);
+        else next.delete(key);
+      }
+      router.replace(`${pathname}?${next}`, { scroll: false });
+    },
+    [router, pathname],
+  );
+  const setPage = (value: number) => setParams({ page: value > 1 ? String(value) : "" });
+
+  const [search, setSearch] = useState(urlSearch);
+  const [seenSearch, setSeenSearch] = useState(urlSearch);
+  // The address changed by itself, such as through the menu, so the box follows it
+  if (urlSearch !== seenSearch) {
+    setSeenSearch(urlSearch);
+    if (urlSearch !== search.trim()) setSearch(urlSearch);
+  }
+
   const [change, setChange] = useState<Change>();
-  // The open form: a user to edit, or "new"
-  const [editing, setEditing] = useState<User | "new">();
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string>();
 
-  // Waits for a pause in typing before asking the API
+  // Waits for a pause in typing before searching
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setTerm(search.trim());
-      setPage(1);
-    }, 300);
+    if (search.trim() === urlSearch) return;
+    const timer = setTimeout(() => setParams({ search: search.trim(), page: "" }), 300);
     return () => clearTimeout(timer);
-  }, [search]);
+  }, [search, urlSearch, setParams]);
 
-  const query = new URLSearchParams({ search: term, role, page: String(page) });
+  const query = new URLSearchParams({ search: urlSearch, role, page: String(page) });
   const { data, error, reload } = useApi<Page<User>>(`/users?${query}`);
 
   function closeDialog() {
@@ -120,13 +144,13 @@ export default function UsersPage() {
         const block = user.isBlocked ? "Unblock" : "Block";
         return (
           <div className="flex flex-wrap justify-end gap-2 lg:justify-start">
-            <Button
-              variant="secondary"
+            <Link
+              href={`${pathname}/${user.id}/edit${suffix}`}
               aria-label={`Edit ${user.name}`}
-              onClick={() => setEditing(user)}
+              className={buttonClass("secondary")}
             >
               Edit
-            </Button>
+            </Link>
             <Button
               variant="secondary"
               aria-label={`${block} ${user.name}`}
@@ -154,28 +178,13 @@ export default function UsersPage() {
     },
   ];
 
-  if (editing) {
-    const user = editing === "new" ? undefined : editing;
-    return (
-      <div className="space-y-6">
-        <h1 className="text-2xl font-semibold tracking-tight">{user ? "Edit user" : "Add user"}</h1>
-        <UserForm
-          user={user}
-          onCancel={() => setEditing(undefined)}
-          onSaved={() => {
-            setEditing(undefined);
-            reload();
-          }}
-        />
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Users</h1>
-        <Button onClick={() => setEditing("new")}>Add user</Button>
+        <PageTitle>Users</PageTitle>
+        <Link href={`${pathname}/new${suffix}`} className={buttonClass()}>
+          Add user
+        </Link>
       </div>
       <div className="grid gap-3 sm:grid-cols-[1fr_11rem]">
         <Field
@@ -190,10 +199,7 @@ export default function UsersPage() {
           label="Role"
           options={filterOptions}
           value={role}
-          onChange={(event) => {
-            setRole(event.target.value);
-            setPage(1);
-          }}
+          onChange={(event) => setParams({ role: event.target.value, page: "" })}
         />
       </div>
       {error ? (
@@ -219,5 +225,14 @@ export default function UsersPage() {
         />
       )}
     </div>
+  );
+}
+
+export default function UsersPage() {
+  // Required by Next.js around useSearchParams
+  return (
+    <Suspense fallback={<Skeleton />}>
+      <UserList />
+    </Suspense>
   );
 }

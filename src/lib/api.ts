@@ -9,6 +9,7 @@ export type User = {
 
 export type Turf = {
   id: number;
+  ownerId: number;
   name: string;
   city: string;
   address: string;

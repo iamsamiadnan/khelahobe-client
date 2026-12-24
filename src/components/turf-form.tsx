@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, ApiError, type Turf } from "@/lib/api";
 import { capitalize, formatHour } from "@/lib/format";
@@ -25,9 +26,12 @@ const hourOptions = (first: number) =>
   });
 
 // Adds a turf, or edits the one passed in
-type Props = { turf?: Turf; onSaved: () => void; onCancel: () => void };
+type Props = { turf?: Turf };
 
-export function TurfForm({ turf, onSaved, onCancel }: Props) {
+export function TurfForm({ turf }: Props) {
+  const router = useRouter();
+  // The query holds the list's filters, carried here and back
+  const toList = () => router.push(`/dashboard/owner/turfs${window.location.search}`);
   const [error, setError] = useState<ApiError>();
   const [busy, setBusy] = useState(false);
   const [picked, setPicked] = useState<{ file: File; url: string }>();
@@ -77,7 +81,7 @@ export function TurfForm({ turf, onSaved, onCancel }: Props) {
       // The API accepts removeImage only when editing
       else if (removed && turf?.imageUrl) body.set("removeImage", "true");
       await api(turf ? `/turfs/${turf.id}` : "/turfs", turf ? "PATCH" : "POST", body);
-      onSaved();
+      toList();
     } catch (failure) {
       setError(failure as ApiError);
       setBusy(false);
@@ -192,7 +196,7 @@ export function TurfForm({ turf, onSaved, onCancel }: Props) {
           <Button type="submit" loading={busy}>
             Save
           </Button>
-          <Button variant="secondary" onClick={onCancel}>
+          <Button variant="secondary" onClick={toList}>
             Cancel
           </Button>
         </div>

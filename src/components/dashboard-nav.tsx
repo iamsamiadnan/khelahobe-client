@@ -16,6 +16,11 @@ const items = {
   ],
 };
 
+// A list stays active on its add and edit pages. The overview is the parent of the other
+// items, so it only matches exactly
+const isActive = (pathname: string, href: string) =>
+  pathname === href || (href.split("/").length > 3 && pathname.startsWith(`${href}/`));
+
 export function DashboardNav({ role, onPick }: { role: string; onPick?: () => void }) {
   const pathname = usePathname();
 
@@ -26,7 +31,7 @@ export function DashboardNav({ role, onPick }: { role: string; onPick?: () => vo
           key={href}
           href={href}
           onClick={onPick}
-          aria-current={pathname === href ? "page" : undefined}
+          aria-current={isActive(pathname, href) ? "page" : undefined}
           className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-stone-600 hover:bg-stone-100 aria-[current=page]:bg-emerald-50 aria-[current=page]:text-emerald-800"
         >
           <Icon aria-hidden className="size-5" />

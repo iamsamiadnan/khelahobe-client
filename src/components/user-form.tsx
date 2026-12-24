@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, ApiError, type User } from "@/lib/api";
 import { roleOptionsFor } from "@/lib/roles";
@@ -11,9 +12,12 @@ import { ChoiceGroup } from "./choice-group";
 import { Field } from "./field";
 
 // Adds a user, or edits the one passed in
-type Props = { user?: User; onSaved: () => void; onCancel: () => void };
+type Props = { user?: User };
 
-export function UserForm({ user, onSaved, onCancel }: Props) {
+export function UserForm({ user }: Props) {
+  const router = useRouter();
+  // The query holds the list's filters, carried here and back
+  const toList = () => router.push(`/dashboard/admin/users${window.location.search}`);
   const [error, setError] = useState<ApiError>();
   const [busy, setBusy] = useState(false);
   const [role, setRole] = useState(user?.role ?? "player");
@@ -34,7 +38,7 @@ export function UserForm({ user, onSaved, onCancel }: Props) {
       } else {
         await api("/users", "POST", parseForm(createUserSchema, values));
       }
-      onSaved();
+      toList();
     } catch (failure) {
       setError(failure as ApiError);
       setBusy(false);
@@ -103,7 +107,7 @@ export function UserForm({ user, onSaved, onCancel }: Props) {
         <Button type="submit" loading={busy}>
           Save
         </Button>
-        <Button variant="secondary" onClick={onCancel}>
+        <Button variant="secondary" onClick={toList}>
           Cancel
         </Button>
       </div>

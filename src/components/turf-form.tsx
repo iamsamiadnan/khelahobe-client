@@ -7,7 +7,6 @@ import { imageSchema, imageTypes, parseForm, turfSchema } from "@/lib/schemas";
 import { useFocusInvalid } from "@/lib/use-focus-invalid";
 import { Alert } from "./alert";
 import { Button } from "./button";
-import { ChoiceGroup } from "./choice-group";
 import { Field } from "./field";
 import { TurfImage } from "./turf-image";
 
@@ -31,7 +30,6 @@ type Props = { turf?: Turf; onSaved: () => void; onCancel: () => void };
 export function TurfForm({ turf, onSaved, onCancel }: Props) {
   const [error, setError] = useState<ApiError>();
   const [busy, setBusy] = useState(false);
-  const [sport, setSport] = useState(turf?.sport ?? "football");
   const [picked, setPicked] = useState<{ file: File; url: string }>();
   const [removed, setRemoved] = useState(false);
   const [imageError, setImageError] = useState<string>();
@@ -93,75 +91,91 @@ export function TurfForm({ turf, onSaved, onCancel }: Props) {
       ref={formRef}
       noValidate
       onSubmit={submit}
-      className="grid max-w-2xl items-start gap-4 md:grid-cols-2"
+      className="grid max-w-4xl items-start gap-6 lg:grid-cols-2"
     >
-      <Field
-        label="Name"
-        name="name"
-        placeholder="e.g. Kick Off Arena"
-        autoFocus
-        required
-        maxLength={100}
-        defaultValue={turf?.name}
-        error={fieldErrors.name}
-      />
-      <ChoiceGroup
-        name="sport"
-        label="Sport"
-        options={sports}
-        value={sport}
-        onChange={setSport}
-        required
-        error={fieldErrors.sport}
-      />
-      <Field
-        label="City"
-        name="city"
-        placeholder="e.g. Dhaka"
-        required
-        maxLength={100}
-        defaultValue={turf?.city}
-        error={fieldErrors.city}
-      />
-      <Field
-        label="Address"
-        name="address"
-        placeholder="e.g. Road 11, Banani"
-        required
-        maxLength={200}
-        defaultValue={turf?.address}
-        error={fieldErrors.address}
-      />
-      <Field
-        label="Price per hour (৳)"
-        name="pricePerHour"
-        type="number"
-        inputMode="numeric"
-        min={1}
-        placeholder="e.g. 1500"
-        required
-        defaultValue={turf?.pricePerHour}
-        error={fieldErrors.pricePerHour}
-      />
-      <div className="grid grid-cols-2 gap-4">
+      {/* First in the markup so it sits on top when the columns stack */}
+      <div className="space-y-3 lg:order-last">
+        <TurfImage key={previewUrl} src={previewUrl} name="Selected turf image" />
         <Field
-          label="Opens"
-          name="openHour"
-          options={hourOptions(0)}
-          required
-          defaultValue={turf?.openHour ?? 6}
-          error={fieldErrors.openHour}
+          key={inputKey}
+          label="Image (JPG, PNG or WebP, up to 2 MB)"
+          type="file"
+          accept={imageTypes.join(",")}
+          onChange={pickImage}
+          error={imageError ?? fieldErrors.image}
         />
-        <Field
-          label="Closes"
-          name="closeHour"
-          options={hourOptions(1)}
-          required
-          defaultValue={turf?.closeHour ?? 22}
-          error={fieldErrors.closeHour}
-        />
+        {previewUrl && (
+          <Button variant="secondary" onClick={removeImage}>
+            Remove image
+          </Button>
+        )}
       </div>
-      <div className="md:col-span-2">
+      <div className="space-y-4">
+        <Field
+          label="Name"
+          name="name"
+          placeholder="e.g. Kick Off Arena"
+          autoFocus
+          required
+          maxLength={100}
+          defaultValue={turf?.name}
+          error={fieldErrors.name}
+        />
+        <Field
+          label="Sport"
+          name="sport"
+          options={sports}
+          required
+          defaultValue={turf?.sport ?? "football"}
+          error={fieldErrors.sport}
+        />
+        <Field
+          label="City"
+          name="city"
+          placeholder="e.g. Dhaka"
+          required
+          maxLength={100}
+          defaultValue={turf?.city}
+          error={fieldErrors.city}
+        />
+        <Field
+          label="Address"
+          name="address"
+          placeholder="e.g. Road 11, Banani"
+          required
+          maxLength={200}
+          defaultValue={turf?.address}
+          error={fieldErrors.address}
+        />
+        <Field
+          label="Price per hour (৳)"
+          name="pricePerHour"
+          type="number"
+          inputMode="numeric"
+          min={1}
+          placeholder="e.g. 1500"
+          required
+          defaultValue={turf?.pricePerHour}
+          error={fieldErrors.pricePerHour}
+        />
+        <div className="grid grid-cols-2 gap-4">
+          <Field
+            label="Opens"
+            name="openHour"
+            options={hourOptions(0)}
+            required
+            defaultValue={turf?.openHour ?? 6}
+            error={fieldErrors.openHour}
+          />
+          <Field
+            label="Closes"
+            name="closeHour"
+            options={hourOptions(1)}
+            required
+            defaultValue={turf?.closeHour ?? 22}
+            error={fieldErrors.closeHour}
+          />
+        </div>
         <Field
           label="Description"
           name="description"
@@ -172,27 +186,7 @@ export function TurfForm({ turf, onSaved, onCancel }: Props) {
           error={fieldErrors.description}
         />
       </div>
-      <div className="space-y-2 md:col-span-2">
-        <Field
-          key={inputKey}
-          label="Image (JPG, PNG or WebP, up to 2 MB)"
-          type="file"
-          accept={imageTypes.join(",")}
-          onChange={pickImage}
-          error={imageError ?? fieldErrors.image}
-        />
-        <div className="flex items-end gap-3">
-          <div className="w-40">
-            <TurfImage key={previewUrl} src={previewUrl} name="Selected turf image" />
-          </div>
-          {previewUrl && (
-            <Button variant="secondary" onClick={removeImage}>
-              Remove image
-            </Button>
-          )}
-        </div>
-      </div>
-      <div className="space-y-4 md:col-span-2">
+      <div className="space-y-4 lg:col-span-2">
         {error && Object.keys(fieldErrors).length === 0 && <Alert message={error.message} />}
         <div className="flex gap-2">
           <Button type="submit" loading={busy}>

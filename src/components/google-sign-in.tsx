@@ -6,9 +6,9 @@ import { Google_Sans } from "next/font/google";
 import Image from "next/image";
 import { useState } from "react";
 import { api, type User } from "@/lib/api";
+import { goAfterLogin } from "@/lib/routes";
 import { Alert } from "./alert";
 import { Button } from "./button";
-import { useSession } from "./session";
 
 // The font Google's branding rules ask for on this button
 // Next.js has no fallback metrics for this font, so it is told not to look for them
@@ -35,7 +35,6 @@ const messages: Record<string, string> = {
 const ignored = ["auth/popup-closed-by-user", "auth/cancelled-popup-request"];
 
 export function GoogleSignIn({ role }: { role: string }) {
-  const { setData: setUser } = useSession();
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
 
@@ -49,8 +48,8 @@ export function GoogleSignIn({ role }: { role: string }) {
       const credential = await user.getIdToken();
       // Our own cookie is the session, so Firebase does not need to remember anyone
       await signOut(auth!);
-      // The layout redirects once the user is set
-      setUser(await api<User>("/auth/google", "POST", { credential, role }));
+      const account = await api<User>("/auth/google", "POST", { credential, role });
+      goAfterLogin(account.role);
     } catch (failure) {
       setBusy(false);
       if (!(failure instanceof FirebaseError)) {

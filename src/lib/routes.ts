@@ -9,3 +9,10 @@ export function safeNextPath(next: string | null) {
   if (url.origin !== base || url.pathname.startsWith("//")) return null;
   return url.pathname + url.search;
 }
+
+// A full page load, so nothing the router cached while logged out is reused.
+// "next" is read at this moment, which keeps the login page static
+export function goAfterLogin(role: string) {
+  const next = new URLSearchParams(window.location.search).get("next");
+  window.location.replace(safeNextPath(next) ?? dashboardPath(role));
+}

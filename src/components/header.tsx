@@ -40,7 +40,8 @@ export function Header() {
             KhelaHobe
           </Link>
         </div>
-        {!loading && (
+        {/* proxy.ts lets only logged-out visitors reach the public pages */}
+        {(!loading || !onDashboard) && (
           <div className="flex items-center gap-2">
             {failed && (
               <p role="alert" className="text-sm text-red-700">

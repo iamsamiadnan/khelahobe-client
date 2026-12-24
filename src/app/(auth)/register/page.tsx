@@ -19,7 +19,7 @@ export default function RegisterPage() {
     >
       {(errors) => (
         <>
-          <RoleChoice value={role} onChange={setRole} />
+          <RoleChoice value={role} onChange={setRole} required />
           <Field
             label="Name"
             name="name"

@@ -1,14 +1,19 @@
+import { RequiredMark } from "./field";
+
 const roles = [
   { value: "player", label: "Book turfs" },
   { value: "owner", label: "List my turf" },
 ];
 
-type Props = { value: string; onChange: (role: string) => void };
+type Props = { value: string; onChange: (role: string) => void; required?: boolean };
 
-export function RoleChoice({ value, onChange }: Props) {
+export function RoleChoice({ value, onChange, required }: Props) {
   return (
     <fieldset className="grid grid-cols-2 gap-2">
-      <legend className="mb-1 text-sm font-medium">I want to</legend>
+      <legend className="mb-1 text-sm font-medium">
+        I want to
+        {required && <RequiredMark />}
+      </legend>
       {roles.map((role) => (
         <label
           key={role.value}
@@ -18,6 +23,7 @@ export function RoleChoice({ value, onChange }: Props) {
             type="radio"
             name="role"
             value={role.value}
+            required={required}
             checked={value === role.value}
             onChange={() => onChange(role.value)}
             className="sr-only"

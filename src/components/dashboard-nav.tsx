@@ -17,6 +17,7 @@ const items = {
   owner: [
     { href: "/dashboard/owner", label: "Overview", Icon: LayoutGridCircles },
     { href: "/dashboard/owner/turfs", label: "My turfs", Icon: LandPlot },
+    { href: "/dashboard/owner/payments", label: "Payments", Icon: CreditCard },
     { href: "/dashboard/owner/notifications", label: "Notifications", Icon: Bell },
   ],
   admin: [
@@ -31,7 +32,8 @@ const profile = { href: "/dashboard/profile", label: "Profile", Icon: CircleUser
 // A list stays active on its add and edit pages. The overview is the parent of the other
 // items, so it only matches exactly
 const isActive = (pathname: string, href: string) =>
-  pathname === href || ((href === profile.href || href.split("/").length > 3) && pathname.startsWith(`${href}/`));
+  pathname === href ||
+  ((href === profile.href || href.split("/").length > 3) && pathname.startsWith(`${href}/`));
 
 export function DashboardNav({ role, onPick }: { role: string; onPick?: () => void }) {
   const pathname = usePathname();

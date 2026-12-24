@@ -40,6 +40,8 @@ export type Booking = {
   paymentStatus: "initiated" | "paid" | "failed" | "cancelled" | null;
   // The slot is over, so an approved booking can be completed
   hasEnded: boolean;
+  // Set once a payment has succeeded
+  transactionId: string | null;
 };
 
 export type Payment = {
@@ -55,6 +57,7 @@ export type Payment = {
 export type Stats = {
   cards: { label: string; value: number }[];
   bookingsByStatus: { status: BookingStatus; count: number }[];
+  bookingsByMonth: { month: string; count: number }[];
 };
 
 export type Page<T> = { items: T[]; total: number; page: number; limit: number };

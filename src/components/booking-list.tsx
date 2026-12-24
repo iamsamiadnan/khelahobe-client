@@ -4,6 +4,7 @@ import { useState } from "react";
 import { api, ApiError, type Booking, type Page } from "@/lib/api";
 import { capitalize, formatDate, formatHours, formatMoney } from "@/lib/format";
 import { useApi } from "@/lib/use-api";
+import { downloadInvoice } from "@/lib/invoice";
 import { Alert } from "./alert";
 import { Badge } from "./badge";
 import { Button } from "./button";
@@ -139,7 +140,23 @@ export function BookingList({ actions, showPlayer = false, onChanged }: Props) {
     },
     {
       header: "Payment",
-      cell: (booking) => (booking.paymentStatus ? <Badge status={booking.paymentStatus} /> : "—"),
+      cell: (booking) =>
+        booking.paymentStatus ? (
+          <div className="space-y-1">
+            <Badge status={booking.paymentStatus} />
+            {booking.transactionId && (
+              <button
+                type="button"
+                onClick={() => downloadInvoice(booking)}
+                className="block text-sm font-medium text-emerald-700 underline max-lg:ml-auto"
+              >
+                Download invoice
+              </button>
+            )}
+          </div>
+        ) : (
+          "—"
+        ),
     },
     ...(actions ? [{ header: "Actions", cell: buttonsFor }] : []),
   ];

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { AuthForm } from "@/components/auth-form";
 import { Field } from "@/components/field";
 import { RoleChoice } from "@/components/role-choice";
-import { registerSchema } from "@/lib/auth-schemas";
+import { registerSchema } from "@/lib/schemas";
 
 export default function RegisterPage() {
   const [role, setRole] = useState("player");

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { AuthForm } from "@/components/auth-form";
 import { Field } from "@/components/field";
 import { RoleChoice } from "@/components/role-choice";
-import { loginSchema } from "@/lib/auth-schemas";
+import { loginSchema } from "@/lib/schemas";
 
 export default function LoginPage() {
   // Only Google sign-in uses it, to create the account if there is none yet

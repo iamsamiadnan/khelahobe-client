@@ -11,16 +11,21 @@ import { controlClass, Field } from "@/components/field";
 import { Pagination } from "@/components/pagination";
 import { useSession } from "@/components/session";
 import { Skeleton } from "@/components/skeleton";
+import { UserForm } from "@/components/user-form";
 import { api, ApiError, type Page, type User } from "@/lib/api";
 import { capitalize } from "@/lib/format";
+import { roleOption, roleOptionsFor, roles } from "@/lib/roles";
 import { useApi } from "@/lib/use-api";
 
-// The API has no endpoint that lists roles
-const roles = ["player", "owner", "admin"];
-const toOption = (role: string) => ({ value: role, label: capitalize(role) });
-const filterOptions = [{ value: "", label: "All roles" }, ...roles.map(toOption)];
+const filterOptions = [{ value: "", label: "All roles" }, ...roles.map(roleOption)];
 
-type Change = { user: User; title: string; body: { role?: string; isBlocked?: boolean } };
+// An action waiting for the admin to confirm it
+type Change = {
+  user: User;
+  title: string;
+  method: "PATCH" | "DELETE";
+  body?: { role?: string; isBlocked?: boolean };
+};
 
 export default function UsersPage() {
   const { data: me } = useSession();
@@ -29,6 +34,8 @@ export default function UsersPage() {
   const [role, setRole] = useState("");
   const [page, setPage] = useState(1);
   const [change, setChange] = useState<Change>();
+  // The open form: a user to edit, or "new"
+  const [editing, setEditing] = useState<User | "new">();
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string>();
 
@@ -49,12 +56,14 @@ export default function UsersPage() {
     setSaveError(undefined);
   }
 
-  async function save({ user, body }: Change) {
+  async function save({ user, method, body }: Change) {
     setSaving(true);
     setSaveError(undefined);
     try {
-      await api(`/users/${user.id}`, "PATCH", body);
-      reload();
+      await api(`/users/${user.id}`, method, body);
+      // Deleting the only row of a page would leave it empty
+      if (method === "DELETE" && data?.items.length === 1 && page > 1) setPage(page - 1);
+      else reload();
       closeDialog();
     } catch (failure) {
       setSaveError((failure as ApiError).message);
@@ -71,7 +80,10 @@ export default function UsersPage() {
         </span>
       ),
     },
-    { header: "Email", cell: (user) => <span className="break-all">{user.email}</span> },
+    {
+      header: "Email",
+      cell: (user) => <span className="break-all md:break-normal">{user.email}</span>,
+    },
     { header: "Phone", cell: (user) => user.phone ?? "–" },
     {
       header: "Role",
@@ -88,45 +100,83 @@ export default function UsersPage() {
               setChange({
                 user,
                 title: `Change ${user.name}'s role to ${event.target.value}?`,
+                method: "PATCH",
                 body: { role: event.target.value },
               })
             }
           >
-            {(roles.includes(user.role) ? roles : [...roles, user.role]).map((name) => (
-              <option key={name} value={name}>
-                {capitalize(name)}
+            {roleOptionsFor(user.role).map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
               </option>
             ))}
           </select>
         ),
     },
     {
-      header: "Access",
+      header: "Actions",
       cell: (user) => {
         if (user.id === me?.id) return "You";
-        const action = user.isBlocked ? "Unblock" : "Block";
+        const block = user.isBlocked ? "Unblock" : "Block";
         return (
-          <Button
-            variant={user.isBlocked ? "secondary" : "danger"}
-            aria-label={`${action} ${user.name}`}
-            onClick={() =>
-              setChange({
-                user,
-                title: `${action} ${user.name}?`,
-                body: { isBlocked: !user.isBlocked },
-              })
-            }
-          >
-            {action}
-          </Button>
+          <div className="flex flex-wrap justify-end gap-2 md:justify-start">
+            <Button
+              variant="secondary"
+              aria-label={`Edit ${user.name}`}
+              onClick={() => setEditing(user)}
+            >
+              Edit
+            </Button>
+            <Button
+              variant="secondary"
+              aria-label={`${block} ${user.name}`}
+              onClick={() =>
+                setChange({
+                  user,
+                  title: `${block} ${user.name}?`,
+                  method: "PATCH",
+                  body: { isBlocked: !user.isBlocked },
+                })
+              }
+            >
+              {block}
+            </Button>
+            <Button
+              variant="danger"
+              aria-label={`Delete ${user.name}`}
+              onClick={() => setChange({ user, title: `Delete ${user.name}?`, method: "DELETE" })}
+            >
+              Delete
+            </Button>
+          </div>
         );
       },
     },
   ];
 
+  if (editing) {
+    const user = editing === "new" ? undefined : editing;
+    return (
+      <div className="space-y-6">
+        <h1 className="text-2xl font-semibold tracking-tight">{user ? "Edit user" : "Add user"}</h1>
+        <UserForm
+          user={user}
+          onCancel={() => setEditing(undefined)}
+          onSaved={() => {
+            setEditing(undefined);
+            reload();
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Users</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight">Users</h1>
+        <Button onClick={() => setEditing("new")}>Add user</Button>
+      </div>
       <div className="grid gap-3 sm:grid-cols-[1fr_11rem]">
         <Field
           label="Search name or email"
@@ -161,7 +211,7 @@ export default function UsersPage() {
       {change && (
         <ConfirmDialog
           title={change.title}
-          confirmLabel="Confirm"
+          confirmLabel={change.method === "DELETE" ? "Delete" : "Confirm"}
           loading={saving}
           error={saveError}
           onConfirm={() => save(change)}

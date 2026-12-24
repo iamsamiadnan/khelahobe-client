@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type { z } from "zod";
 import { api, ApiError, type User } from "@/lib/api";
+import { parseForm } from "@/lib/schemas";
+import { useFocusInvalid } from "@/lib/use-focus-invalid";
 import { Alert } from "./alert";
 import { Button } from "./button";
 import { GoogleSignIn } from "./google-sign-in";
@@ -34,29 +36,16 @@ export function AuthForm({
   const query = useSearchParams().toString();
   const [error, setError] = useState<ApiError>();
   const [busy, setBusy] = useState(false);
-  const formRef = useRef<HTMLFormElement>(null);
-
-  // Takes keyboard and screen reader users to the first field that needs fixing
-  useEffect(() => {
-    formRef.current?.querySelector<HTMLElement>("[aria-invalid]")?.focus();
-  }, [error]);
+  const formRef = useFocusInvalid(error);
 
   async function submit(event: React.SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     const values = Object.fromEntries(new FormData(event.currentTarget));
-    const result = schema.safeParse(values);
-    if (!result.success) {
-      const errors = Object.fromEntries(
-        result.error.issues.map((issue) => [issue.path.join("."), issue.message]),
-      );
-      setError(new ApiError("Invalid input", 400, errors));
-      return;
-    }
     setBusy(true);
     setError(undefined);
     try {
       // The layout redirects once the user is set
-      setUser(await api<User>(endpoint, "POST", result.data));
+      setUser(await api<User>(endpoint, "POST", parseForm(schema, values)));
     } catch (failure) {
       setError(failure as ApiError);
       setBusy(false);

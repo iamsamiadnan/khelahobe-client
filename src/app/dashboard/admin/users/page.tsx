@@ -131,6 +131,7 @@ export default function UsersPage() {
         <Field
           label="Search name or email"
           type="search"
+          placeholder="Search by name or email"
           maxLength={100}
           value={search}
           onChange={(event) => setSearch(event.target.value)}

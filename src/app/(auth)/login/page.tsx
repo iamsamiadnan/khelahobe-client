@@ -26,6 +26,7 @@ export default function LoginPage() {
             label="Email"
             name="email"
             type="email"
+            placeholder="you@example.com"
             autoComplete="email"
             required
             error={errors.email}
@@ -34,6 +35,7 @@ export default function LoginPage() {
             label="Password"
             name="password"
             type="password"
+            placeholder="Enter your password"
             autoComplete="current-password"
             required
             maxLength={72}

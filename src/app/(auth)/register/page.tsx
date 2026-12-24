@@ -23,6 +23,7 @@ export default function RegisterPage() {
           <Field
             label="Name"
             name="name"
+            placeholder="e.g. Rahim Uddin"
             autoComplete="name"
             required
             maxLength={100}
@@ -32,6 +33,7 @@ export default function RegisterPage() {
             label="Email"
             name="email"
             type="email"
+            placeholder="you@example.com"
             autoComplete="email"
             required
             error={errors.email}
@@ -40,6 +42,7 @@ export default function RegisterPage() {
             label="Phone"
             name="phone"
             type="tel"
+            placeholder="01XXXXXXXXX"
             autoComplete="tel"
             required
             minLength={6}
@@ -50,11 +53,11 @@ export default function RegisterPage() {
             label="Password"
             name="password"
             type="password"
+            placeholder="At least 8 characters"
             autoComplete="new-password"
             required
             minLength={8}
             maxLength={72}
-            hint="8+ characters"
             error={errors.password}
           />
         </>

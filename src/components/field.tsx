@@ -2,7 +2,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { useId, useState } from "react";
 
 export const controlClass =
-  "min-h-11 w-full rounded-md border border-stone-400 bg-white px-3 text-base aria-invalid:border-red-700 md:min-h-9 md:text-sm";
+  "min-h-11 w-full rounded-md border border-stone-400 bg-white px-3 text-base placeholder:text-stone-500 aria-invalid:border-red-700 md:min-h-9 md:text-sm";
 
 // Visual only: screen readers get "required" from the input itself
 export function RequiredMark() {
@@ -14,12 +14,12 @@ export function RequiredMark() {
   );
 }
 
-type Props = { label: string; error?: string; hint?: string } & (
+type Props = { label: string; error?: string } & (
   | ({ options?: undefined } & React.ComponentProps<"input">)
   | ({ options: { value: string; label: string }[] } & React.ComponentProps<"select">)
 );
 
-export function Field({ label, error, hint, ...props }: Props) {
+export function Field({ label, error, ...props }: Props) {
   const id = useId();
   const messageId = `${id}-message`;
   const [shown, setShown] = useState(false);
@@ -27,7 +27,7 @@ export function Field({ label, error, hint, ...props }: Props) {
     id,
     className: controlClass,
     "aria-invalid": error ? true : undefined,
-    "aria-describedby": error || hint ? messageId : undefined,
+    "aria-describedby": error ? messageId : undefined,
   };
 
   return (
@@ -70,9 +70,9 @@ export function Field({ label, error, hint, ...props }: Props) {
       ) : (
         <input {...props} {...shared} />
       )}
-      {(error || hint) && (
-        <p id={messageId} className={`text-sm ${error ? "text-red-700" : "text-stone-600"}`}>
-          {error || hint}
+      {error && (
+        <p id={messageId} className="text-sm text-red-700">
+          {error}
         </p>
       )}
     </div>

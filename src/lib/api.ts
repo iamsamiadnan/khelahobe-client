@@ -36,6 +36,10 @@ export type Booking = {
   endHour: number;
   amount: number;
   status: BookingStatus;
+  // Null until a payment has been started
+  paymentStatus: "initiated" | "paid" | "failed" | "cancelled" | null;
+  // The slot is over, so an approved booking can be completed
+  hasEnded: boolean;
 };
 
 export type Stats = {

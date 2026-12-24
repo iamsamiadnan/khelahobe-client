@@ -35,7 +35,7 @@ export default function PlayerDashboard() {
         <PaymentResult />
       </Suspense>
       <Stats key={version} />
-      <BookingList onCancelled={() => setVersion(version + 1)} />
+      <BookingList actions="player" onChanged={() => setVersion(version + 1)} />
     </div>
   );
 }

@@ -33,17 +33,27 @@ const playerColumn: Column<Booking> = {
   ),
 };
 
-// The API decides which bookings the logged-in role gets
-type Props = {
-  showPlayer?: boolean;
-  // Given for players, who may cancel their pending bookings
-  onCancelled?: () => void;
+type Change = { booking: Booking; status: "approved" | "completed" | "cancelled" };
+
+const changeLabels = {
+  approved: "Approve",
+  completed: "Complete",
+  cancelled: "Cancel booking",
 };
 
-export function BookingList({ showPlayer = false, onCancelled }: Props) {
-  const [cancelling, setCancelling] = useState<Booking>();
+// The API decides which bookings the logged-in role gets
+type Props = {
+  // Who may act on a booking; left out for a read-only list
+  actions?: "player" | "owner";
+  showPlayer?: boolean;
+  // Lets the page reload its figures after a status change
+  onChanged?: () => void;
+};
+
+export function BookingList({ actions, showPlayer = false, onChanged }: Props) {
+  const [change, setChange] = useState<Change>();
   const [busy, setBusy] = useState(false);
-  const [cancelError, setCancelError] = useState<string>();
+  const [changeError, setChangeError] = useState<string>();
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
   const query = new URLSearchParams({ page: String(page) });
@@ -51,38 +61,50 @@ export function BookingList({ showPlayer = false, onCancelled }: Props) {
   const { data, error, reload } = useApi<Page<Booking>>(`/bookings?${query}`);
 
   function closeDialog() {
-    setCancelling(undefined);
-    setCancelError(undefined);
+    setChange(undefined);
+    setChangeError(undefined);
   }
 
-  async function cancel(booking: Booking) {
+  async function apply({ booking, status }: Change) {
     setBusy(true);
-    setCancelError(undefined);
+    setChangeError(undefined);
     try {
-      await api(`/bookings/${booking.id}/status`, "PATCH", { status: "cancelled" });
+      await api(`/bookings/${booking.id}/status`, "PATCH", { status });
       closeDialog();
       reload();
-      onCancelled?.();
+      onChanged?.();
     } catch (failure) {
-      setCancelError((failure as ApiError).message);
+      setChangeError((failure as ApiError).message);
     }
     setBusy(false);
   }
 
-  const actionColumn: Column<Booking> = {
-    header: "Actions",
-    cell: (booking) =>
-      booking.status !== "pending" ? (
-        "—"
-      ) : (
-        <div className="flex flex-wrap justify-end gap-2 lg:justify-start">
-          <PayButton booking={booking} />
-          <Button variant="danger" onClick={() => setCancelling(booking)}>
+  // The server checks the same rules; this only decides which buttons to offer
+  function buttonsFor(booking: Booking) {
+    const owner = actions === "owner";
+    const { status } = booking;
+    const approve = owner && status === "paid";
+    const complete = owner && status === "approved" && booking.hasEnded;
+    const cancel = status === "pending" || (owner && status === "paid");
+    if (!approve && !complete && !cancel) return "—";
+
+    return (
+      <div className="flex flex-wrap justify-end gap-2 lg:justify-start">
+        {!owner && <PayButton booking={booking} />}
+        {approve && (
+          <Button onClick={() => setChange({ booking, status: "approved" })}>Approve</Button>
+        )}
+        {complete && (
+          <Button onClick={() => setChange({ booking, status: "completed" })}>Complete</Button>
+        )}
+        {cancel && (
+          <Button variant="danger" onClick={() => setChange({ booking, status: "cancelled" })}>
             Cancel
           </Button>
-        </div>
-      ),
-  };
+        )}
+      </div>
+    );
+  }
 
   const columns: Column<Booking>[] = [
     {
@@ -109,7 +131,11 @@ export function BookingList({ showPlayer = false, onCancelled }: Props) {
       cell: (booking) => <span className="tabular-nums">{formatMoney(booking.amount)}</span>,
     },
     { header: "Status", cell: (booking) => <Badge status={booking.status} /> },
-    ...(onCancelled ? [actionColumn] : []),
+    {
+      header: "Payment",
+      cell: (booking) => (booking.paymentStatus ? <Badge status={booking.paymentStatus} /> : "—"),
+    },
+    ...(actions ? [{ header: "Actions", cell: buttonsFor }] : []),
   ];
 
   return (
@@ -140,13 +166,17 @@ export function BookingList({ showPlayer = false, onCancelled }: Props) {
           <Pagination page={page} total={data.total} limit={data.limit} onChange={setPage} />
         </>
       )}
-      {cancelling && (
+      {change && (
         <ConfirmDialog
-          title={`Cancel the booking at ${cancelling.turfName}?`}
-          confirmLabel="Cancel booking"
+          title={`${changeLabels[change.status]}: ${change.booking.turfName}?${
+            change.status === "cancelled" && change.booking.status === "paid"
+              ? " The payment is not refunded automatically."
+              : ""
+          }`}
+          confirmLabel={changeLabels[change.status]}
           loading={busy}
-          error={cancelError}
-          onConfirm={() => cancel(cancelling)}
+          error={changeError}
+          onConfirm={() => apply(change)}
           onCancel={closeDialog}
         />
       )}

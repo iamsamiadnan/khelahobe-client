@@ -1,5 +1,6 @@
 "use client";
 
+import { Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -41,35 +42,46 @@ export function Header() {
             KhelaHobe
           </Link>
         </div>
-        {/* proxy.ts lets only logged-out visitors reach the public pages */}
-        {(!loading || !onDashboard) && (
-          <div className="flex items-center gap-2">
-            {failed && (
-              <p role="alert" className="text-sm text-red-700">
-                Log out failed
-              </p>
-            )}
-            {user && !onDashboard && (
-              <Link href={dashboardPath(user.role)} className={buttonClass("secondary")}>
-                {user.role === "player" ? "My bookings" : "Dashboard"}
-              </Link>
-            )}
-            {user ? (
-              <Button variant="secondary" loading={busy} onClick={logOut}>
-                Log out
-              </Button>
-            ) : (
-              <>
-                <Link href="/login" className={buttonClass("secondary")}>
-                  Log in
+        <div className="flex items-center gap-2">
+          {/* An icon on phones, where the words do not fit beside the buttons */}
+          <Link
+            href="/turfs"
+            aria-label="Browse turfs"
+            className="flex min-h-11 min-w-11 items-center justify-center px-2 text-sm font-medium text-emerald-700 hover:underline"
+          >
+            <Search aria-hidden className="size-5 sm:hidden" />
+            <span className="max-sm:hidden">Browse turfs</span>
+          </Link>
+          {/* proxy.ts lets only logged-out visitors reach the public pages */}
+          {(!loading || !onDashboard) && (
+            <>
+              {failed && (
+                <p role="alert" className="text-sm text-red-700">
+                  Log out failed
+                </p>
+              )}
+              {user && !onDashboard && (
+                <Link href={dashboardPath(user.role)} className={buttonClass("secondary")}>
+                  {user.role === "player" ? "My bookings" : "Dashboard"}
                 </Link>
-                <Link href="/register" className={buttonClass()}>
-                  Sign up
-                </Link>
-              </>
-            )}
-          </div>
-        )}
+              )}
+              {user ? (
+                <Button variant="secondary" loading={busy} onClick={logOut}>
+                  Log out
+                </Button>
+              ) : (
+                <>
+                  <Link href="/login" className={buttonClass("secondary")}>
+                    Log in
+                  </Link>
+                  <Link href="/register" className={buttonClass()}>
+                    Sign up
+                  </Link>
+                </>
+              )}
+            </>
+          )}
+        </div>
       </div>
     </header>
   );

@@ -45,7 +45,8 @@ export function PayButton({ booking }: { booking: Booking }) {
 
   return (
     <div>
-      <Button loading={busy} onClick={() => pay()}>
+      {/* While the dialog is open, its own button shows the spinner */}
+      <Button loading={busy && !askPhone} onClick={() => pay()}>
         Pay
       </Button>
       {error && !askPhone && (

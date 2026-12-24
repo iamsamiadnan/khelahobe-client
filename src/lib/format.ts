@@ -23,3 +23,11 @@ export const todayInDhaka = (daysAhead = 0) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(
     Date.now() + daysAhead * 24 * 60 * 60 * 1000,
   );
+
+const dateTimeFormat = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Asia/Dhaka",
+});
+
+export const formatDateTime = (timestamp: string) => dateTimeFormat.format(new Date(timestamp));

@@ -91,3 +91,5 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
   }
   return data;
 }
+
+export type AppNotification = { id: number; message: string; createdAt: string };

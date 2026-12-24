@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
 import { Header } from "@/components/header";
+import { NotificationToast } from "@/components/notification-toast";
 import { SessionProvider } from "@/components/session";
 import "./globals.css";
 
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SessionProvider>
           <Header />
           <main>{children}</main>
+          <NotificationToast />
         </SessionProvider>
       </body>
     </html>

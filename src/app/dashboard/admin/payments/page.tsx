@@ -9,14 +9,8 @@ import { PageTitle } from "@/components/page-title";
 import { Pagination } from "@/components/pagination";
 import { Skeleton } from "@/components/skeleton";
 import type { Page, Payment } from "@/lib/api";
-import { formatMoney } from "@/lib/format";
+import { formatDateTime, formatMoney } from "@/lib/format";
 import { useApi } from "@/lib/use-api";
-
-const dateTime = new Intl.DateTimeFormat("en-GB", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "Asia/Dhaka",
-});
 
 const columns: Column<Payment>[] = [
   { header: "Transaction", cell: (payment) => <span className="break-all">{payment.tranId}</span> },
@@ -27,7 +21,7 @@ const columns: Column<Payment>[] = [
     cell: (payment) => <span className="tabular-nums">{formatMoney(payment.amount)}</span>,
   },
   { header: "Status", cell: (payment) => <Badge status={payment.status} /> },
-  { header: "Date", cell: (payment) => dateTime.format(new Date(payment.createdAt)) },
+  { header: "Date", cell: (payment) => formatDateTime(payment.createdAt) },
 ];
 
 export default function PaymentsPage() {

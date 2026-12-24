@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Bell,
   CalendarDays,
   CircleUser,
   CreditCard,
@@ -16,6 +17,7 @@ const items = {
   owner: [
     { href: "/dashboard/owner", label: "Overview", Icon: LayoutGridCircles },
     { href: "/dashboard/owner/turfs", label: "My turfs", Icon: LandPlot },
+    { href: "/dashboard/owner/notifications", label: "Notifications", Icon: Bell },
   ],
   admin: [
     { href: "/dashboard/admin", label: "Overview", Icon: LayoutGridCircles },

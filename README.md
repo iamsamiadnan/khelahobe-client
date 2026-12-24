@@ -117,6 +117,7 @@ The backend needs the same Firebase project ID to check the sign-in (see its REA
 |---|---|---|
 | `API_URL` | `http://localhost:5000` (Docker: `http://host.docker.internal:5000`) | Backend address, without `/api` |
 | `NEXT_PUBLIC_FIREBASE_API_KEY`, `_AUTH_DOMAIN`, `_PROJECT_ID`, `_APP_ID` | empty | Firebase web app config, for Google login |
+| `NEXT_PUBLIC_SOCKET_URL` | empty (Docker: `http://localhost:5000`) | Backend address for live owner notifications, read at build time. Not available on the Vercel deployment |
 
 ## Pages
 

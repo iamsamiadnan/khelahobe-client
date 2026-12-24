@@ -13,7 +13,7 @@ const columns: Column<Turf>[] = [
   {
     header: "Turf",
     cell: (turf) => (
-      <div className="flex items-center justify-end gap-3 md:justify-start">
+      <div className="flex items-center justify-end gap-3 lg:justify-start">
         <div className="w-20 shrink-0">
           <TurfImage src={turf.imageUrl} name={turf.name} sport={turf.sport} />
         </div>

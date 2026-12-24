@@ -82,7 +82,7 @@ export default function UsersPage() {
     },
     {
       header: "Email",
-      cell: (user) => <span className="break-all md:break-normal">{user.email}</span>,
+      cell: (user) => <span className="break-all lg:break-normal">{user.email}</span>,
     },
     { header: "Phone", cell: (user) => user.phone ?? "–" },
     {
@@ -95,7 +95,7 @@ export default function UsersPage() {
           <select
             aria-label={`Role of ${user.name}`}
             value={user.role}
-            className={`${controlClass} md:w-28`}
+            className={`${controlClass} lg:w-28`}
             onChange={(event) =>
               setChange({
                 user,
@@ -119,7 +119,7 @@ export default function UsersPage() {
         if (user.id === me?.id) return "You";
         const block = user.isBlocked ? "Unblock" : "Block";
         return (
-          <div className="flex flex-wrap justify-end gap-2 md:justify-start">
+          <div className="flex flex-wrap justify-end gap-2 lg:justify-start">
             <Button
               variant="secondary"
               aria-label={`Edit ${user.name}`}

@@ -15,12 +15,21 @@ type Props = {
   endpoint: string;
   submitLabel: string;
   schema: z.ZodType;
-  google: boolean;
+  // Set to offer Google sign-in: the role a new Google account gets
+  googleRole?: string;
   other: { href: string; label: string };
   children: (errors: Record<string, string>) => React.ReactNode;
 };
 
-export function AuthForm({ title, endpoint, submitLabel, schema, google, other, children }: Props) {
+export function AuthForm({
+  title,
+  endpoint,
+  submitLabel,
+  schema,
+  googleRole,
+  other,
+  children,
+}: Props) {
   const { setData: setUser } = useSession();
   const query = useSearchParams().toString();
   const [error, setError] = useState<ApiError>();
@@ -66,7 +75,7 @@ export function AuthForm({ title, endpoint, submitLabel, schema, google, other, 
           {submitLabel}
         </Button>
       </form>
-      {google && <GoogleSignIn />}
+      {googleRole && <GoogleSignIn role={googleRole} />}
       <Link
         href={query ? `${other.href}?${query}` : other.href}
         className="inline-block text-sm font-medium text-emerald-700 underline"

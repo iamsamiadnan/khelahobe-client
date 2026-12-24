@@ -34,7 +34,7 @@ const messages: Record<string, string> = {
 // The user closed the window, or clicked the button again
 const ignored = ["auth/popup-closed-by-user", "auth/cancelled-popup-request"];
 
-export function GoogleSignIn() {
+export function GoogleSignIn({ role }: { role: string }) {
   const { setData: setUser } = useSession();
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -50,7 +50,7 @@ export function GoogleSignIn() {
       // Our own cookie is the session, so Firebase does not need to remember anyone
       await signOut(auth!);
       // The layout redirects once the user is set
-      setUser(await api<User>("/auth/google", "POST", { credential }));
+      setUser(await api<User>("/auth/google", "POST", { credential, role }));
     } catch (failure) {
       setBusy(false);
       if (!(failure instanceof FirebaseError)) {

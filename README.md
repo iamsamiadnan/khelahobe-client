@@ -33,7 +33,7 @@ Checks: `npm run lint` and `npx tsc --noEmit` (run `npx next typegen` first on a
 
 ## Google login (optional)
 
-The button appears only when the four Firebase variables are set.
+The button is on the login page and also signs up new people, with the role picked above the email field ("Book turfs" or "List my turf"). An existing account keeps its role. The button appears only when the four Firebase variables are set.
 
 1. In the [Firebase console](https://console.firebase.google.com), create a project.
 2. In Project settings, General, "Your apps", register a Web app. Its config object holds the four values: `apiKey`, `authDomain`, `projectId`, `appId`.

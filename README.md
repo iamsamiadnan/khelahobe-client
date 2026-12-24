@@ -3,6 +3,58 @@
 Next.js (App Router) + Tailwind CSS frontend for the KhelaHobe turf booking app.
 It needs the [KhelaHobe API](https://github.com/iamsamiadnan/khelahobe-server) running, by default on port 5000.
 
+## The problem
+
+Booking a sports turf usually means phoning around to ask who is free. Players cannot see open hours or prices in one place, and owners track bookings by hand, which leads to double bookings. KhelaHobe lists turfs, shows the free hours, takes payment online and lets the owner approve each booking.
+
+## Roles
+
+| Role | Can do |
+|---|---|
+| Player | browse turfs, book hours, pay, cancel unpaid bookings, manage their profile |
+| Turf owner | add, edit and delete their turfs; approve, complete or cancel bookings on them |
+| Admin | manage users (add, edit, change role, block, delete); see all bookings and payments |
+
+## Features
+
+- Email and password login, plus Google login
+- JWT in an httpOnly cookie, with role checks on every private API
+- A dashboard per role with its own menu and figures from the database
+- Turf listing with server-side search, filters, sort and pagination
+- Hourly booking with a time range slider and live price
+- No double booking, enforced by the database
+- SSLCommerz sandbox payment, verified on the server before a booking is marked paid
+- Booking status flow: pending, paid, approved, completed or cancelled
+- Turf image upload
+
+## Tech stack
+
+| Part | Used |
+|---|---|
+| Frontend | Next.js (App Router), React, TypeScript, Tailwind CSS, Zod |
+| Backend | Node.js, Express, TypeScript, Zod |
+| Database | PostgreSQL with plain SQL (`pg`) |
+| Auth | JWT, bcrypt, Firebase Authentication (Google) |
+| Payment | SSLCommerz sandbox |
+| Tooling | Docker Compose |
+
+## Links
+
+| | |
+|---|---|
+| Live site | not deployed yet |
+| Live API | not deployed yet |
+| Frontend code | https://github.com/iamsamiadnan/khelahobe-client |
+| Backend code | https://github.com/iamsamiadnan/khelahobe-server |
+
+## Admin login
+
+| Email | Password |
+|---|---|
+| `admin@turf.test` | `password123` |
+
+Demo owner and player: `owner@turf.test`, `player@turf.test`, with the same password.
+
 ## Run with Docker
 
 ```bash
@@ -61,10 +113,10 @@ The backend needs the same Firebase project ID to check the sign-in (see its REA
 | `/turfs/[id]` | anyone: turf details, players can book (static, refreshed every 60 s) |
 | `/login`, `/register` | logged out |
 | `/dashboard/player` | player |
-| `/dashboard/owner`, `/dashboard/owner/turfs` | owner |
-| `/dashboard/admin`, `/dashboard/admin/users` | admin |
-
-Seed accounts (password `password123`): `admin@turf.test`, `owner@turf.test`, `player@turf.test`.
+| `/dashboard/owner`, `/dashboard/owner/turfs` (+ `new`, `[id]/edit`) | owner |
+| `/dashboard/admin`, `/dashboard/admin/users` (+ `new`, `[id]/edit`), `/dashboard/admin/payments` | admin |
+| `/dashboard/profile` (+ `/edit`) | logged in |
+| `/about` | anyone |
 
 ## How access works
 

@@ -1,10 +1,21 @@
+import { ArrowRight, Feather, Goal, Trophy } from "lucide-react";
 import Link from "next/link";
 import { buttonClass } from "@/components/button";
 
 const sports = [
-  { value: "football", label: "Football" },
-  { value: "cricket", label: "Cricket" },
-  { value: "badminton", label: "Badminton" },
+  { value: "football", label: "Football", text: "Kick off with your squad", Icon: Goal },
+  {
+    value: "cricket",
+    label: "Cricket",
+    text: "Short-format matches and net practice",
+    Icon: Trophy,
+  },
+  {
+    value: "badminton",
+    label: "Badminton",
+    text: "Indoor courts for a quick rally",
+    Icon: Feather,
+  },
 ];
 
 const steps = [
@@ -33,13 +44,23 @@ export default function LandingPage() {
       <section className={`${container} space-y-6`}>
         <h2 className="text-xl font-semibold">Pick your sport</h2>
         <ul className="grid gap-4 sm:grid-cols-3">
-          {sports.map((sport) => (
-            <li key={sport.value}>
+          {sports.map(({ value, label, text, Icon }) => (
+            <li key={value}>
               <Link
-                href={`/turfs?sport=${sport.value}`}
-                className="block rounded-lg border border-stone-200 bg-white px-4 py-8 text-lg font-medium hover:border-emerald-700"
+                href={`/turfs?sport=${value}`}
+                className="group flex h-full flex-col gap-3 rounded-lg border border-stone-200 bg-white p-5 transition hover:border-emerald-700 focus-visible:border-emerald-700 active:scale-[0.98] motion-safe:hover:-translate-y-1 motion-reduce:transition-none"
               >
-                {sport.label}
+                <span className="flex size-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-800 transition-colors group-hover:bg-emerald-700 group-hover:text-white group-focus-visible:bg-emerald-700 group-focus-visible:text-white">
+                  <Icon aria-hidden className="size-6" />
+                </span>
+                <span className="flex items-center justify-between gap-3 text-lg font-medium">
+                  {label}
+                  <ArrowRight
+                    aria-hidden
+                    className="size-5 text-emerald-700 transition-transform group-hover:translate-x-1 group-focus-visible:translate-x-1 motion-reduce:transition-none"
+                  />
+                </span>
+                <span className="text-sm text-stone-600">{text}</span>
               </Link>
             </li>
           ))}
